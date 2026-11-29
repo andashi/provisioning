@@ -20,7 +20,7 @@
 #   --zone Z        only these zones; repeat or comma-separate; `current` is
 #                   the one in the foreground. Default: every zone.
 #   --only S        only these sections: profiles apps permissions settings
-#                   vpn theme launcher updater manual. Default: whatever changed.
+#                   vpn theme launcher keyboard updater manual. Default: whatever changed.
 #   --all           may start stopped zones (evicting others) and pushes
 #                   every zone's launcher whether it changed or not
 #   --prune-undeclared

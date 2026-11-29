@@ -53,6 +53,7 @@ docs/        architecture, decisions, explorations, guides
 | `35-vpn.sh` | always-on VPN and lockdown per zone, with the VPN consent appop |
 | `40-theming.sh` | Monet palette, dark mode, status bar, HOME role, default keyboard |
 | `45-launcher-config.sh` | push the launcher config per profile, reload it, verify by read-back |
+| `46-keyboard-settings.sh` | apply declared Andashi Keyboard preferences and verify each field |
 | `50-updater-config.sh` | hand each zone's updater its config, verify by the hash it reports, start a check |
 | `90-manual.sh` | generate `MANUAL.md` from what is deliberately not scriptable |
 | `99-finalize.sh` | bring each zone to its target runtime state, stopping what must be stopped |
@@ -137,6 +138,37 @@ the same record the full run keeps, per device and zone, in `.provision-state/`:
 - **The catalog cannot break its own rules.** `config/check-invariants.sh`:
   no sandboxed-Play app in a Play-free zone, one always-on zone besides Home,
   no `net: false` app granted `INTERNET`.
+
+## Andashi Keyboard preferences
+
+Set `keyboard.json` in your catalog directory to manage Andashi Keyboard
+preferences. For example, this enables split on the unfolded keyboard in
+portrait and disables it in the other three modes.
+
+```json
+{
+  "all_profiles": {
+    "split": {
+      "unfolded": true,
+      "folded": false,
+      "unfoldedLandscape": false,
+      "foldedLandscape": false
+    }
+  },
+  "per_profile": {}
+}
+```
+
+`per_profile.<zone>` can override individual settings or split modes. The
+other optional boolean settings are `swipe`, `numberRow`, `sound`, and
+`vibration`. Omitted fields keep their current values. The template leaves
+these preferences unmanaged. Zones without Andashi Keyboard are skipped,
+and the managed Work profile uses its parent's keyboard.
+
+A full provisioning run and `andashi apply` can deliver these settings.
+Use `andashi apply --only keyboard` to apply just this catalog section.
+The keyboard step leaves stopped or locked zones pending. It applies their
+settings after the zone is running and unlocked on a subsequent apply.
 
 ## What stays manual
 

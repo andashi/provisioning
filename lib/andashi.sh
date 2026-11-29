@@ -2,11 +2,13 @@
 # The decisions bin/andashi makes, kept apart from the commands so the case
 # files can ask them without a device. Sourced after lib/common.sh.
 
+source "$(dirname "${BASH_SOURCE[0]}")/keyboard-settings.sh"
+
 # The chain, in the order run.sh runs it. `apply` never reorders it: every
 # later step assumes the earlier ones have run (apps before permissions,
 # the theme before the launcher that is restarted by a palette change).
-STEP_ORDER=(00-profiles 10-apps 20-permissions 30-settings 35-vpn 40-theming 45-launcher-config 50-updater-config 90-manual 99-finalize)
-SECTIONS="profiles apps permissions settings vpn theme launcher updater manual"
+STEP_ORDER=(00-profiles 10-apps 20-permissions 30-settings 35-vpn 40-theming 45-launcher-config 46-keyboard-settings 50-updater-config 90-manual 99-finalize)
+SECTIONS="profiles apps permissions settings vpn theme launcher keyboard updater manual"
 
 # What a person changes, mapped to the steps that deliver it. The launcher
 # step is in `apps` because the home screen resolves favourites and search
@@ -15,12 +17,13 @@ SECTIONS="profiles apps permissions settings vpn theme launcher updater manual"
 section_steps() {   # $1=section -> step names, one per line
   case "$1" in
     profiles)    printf '%s\n' 00-profiles 99-finalize;;
-    apps)        printf '%s\n' 10-apps 20-permissions 45-launcher-config 90-manual;;
+    apps)        printf '%s\n' 10-apps 20-permissions 45-launcher-config 46-keyboard-settings 90-manual;;
     permissions) printf '%s\n' 20-permissions;;
     settings)    printf '%s\n' 30-settings;;
     vpn)         printf '%s\n' 35-vpn;;
     theme)       printf '%s\n' 40-theming 45-launcher-config;;
     launcher)    printf '%s\n' 45-launcher-config;;
+    keyboard)    printf '%s\n' 46-keyboard-settings;;
     updater)     printf '%s\n' 50-updater-config;;
     manual)      printf '%s\n' 90-manual;;
     *)           return 1;;
@@ -42,6 +45,7 @@ sections_for_input() {   # $1=input name -> sections, one per line
     settings.json)               printf '%s\n' settings;;
     theming.json)                printf '%s\n' theme launcher;;
     wallpapers)                  printf '%s\n' launcher;;
+    keyboard.json)               printf '%s\n' keyboard;;
     updater.json)                printf '%s\n' updater;;
     *)                           return 1;;
   esac
@@ -109,11 +113,16 @@ updater_generated_dir() {
 }
 
 zone_snapshot() {   # $1=zone
-  local z="$1" w a f
+  local z="$1" w a f keyboard
   printf 'profiles.json %s\n' "$(jq -cS --arg z "$z" '.profiles[] | select(.key == $z)' "$CONFIG_DIR/profiles.json" | sha256sum | cut -d' ' -f1)"
   printf 'apps.json %s\n' "$(jq -cS --arg z "$z" '[.apps[] | select((.profiles // []) | index($z))]' "$CONFIG_DIR/apps.json" | sha256sum | cut -d' ' -f1)"
   printf 'settings.json %s\n' "$(jq -cS --arg z "$z" '{g: .global, a: .all_profiles, p: .per_profile[$z]}' "$CONFIG_DIR/settings.json" | sha256sum | cut -d' ' -f1)"
   printf 'theming.json %s\n' "$(jq -cS --arg z "$z" '{g: .global, k: .keyboard_pkg, l: .launcher, ls: .launchers, a: .all_profiles, p: .per_profile[$z]}' "$CONFIG_DIR/theming.json" | sha256sum | cut -d' ' -f1)"
+  if keyboard="$(keyboard_settings_for_zone "$z")"; then
+    printf 'keyboard.json %s\n' "$(printf '%s' "$keyboard" | sha256sum | cut -d' ' -f1)"
+  else
+    printf 'keyboard.json invalid\n'
+  fi
   printf 'features.json %s\n' "$(jq -cS . "$CONFIG_DIR/features.json" | sha256sum | cut -d' ' -f1)"
   w="$(jq -r --arg z "$z" '((.all_profiles // {}) * (.per_profile[$z] // {})).wallpaper // empty' "$CONFIG_DIR/theming.json")"
   # A catalog that does not generate hashes as "ungenerated", which differs
