@@ -104,4 +104,3 @@ done < <(profile_keys)
 
 printf '\n'
 log "VPN consent comes from appops now - no per-zone dialog left to confirm."
-warn "Still by hand: exclude Tor Browser from Orbot's per-app routing in Anon (Tor-over-Tor)."

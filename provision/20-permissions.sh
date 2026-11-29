@@ -80,6 +80,16 @@ bind_granted() {  # $1=pkg $2=uid
   return 1
 }
 
+appop_matches() {   # $1=uid $2=pkg $3=op $4=mode
+  local out
+  out="$(ash_ro appops get --user "$1" "$2" "$3" 2>/dev/null | tr -d '\r')" || return 1
+  awk -v op="$3: " -v expected="$4" '
+    index($0, op) == 1 { mode=substr($0, length(op)+1); sub(/;.*/, "", mode); found=1 }
+    /^Default mode: / { default_mode=substr($0, length("Default mode: ")+1) }
+    END { exit ((found ? mode : default_mode) != expected) }
+  ' <<<"$out"
+}
+
 log "Setting permissions"
 while read -r key; do
   label="$(profile_label "$key")"
@@ -114,7 +124,7 @@ while read -r key; do
       fi
     fi
 
-    # Explicit grants/revokes from the catalog. The optional
+    # Explicit grants, revokes and scoped AppOps from the catalog.
     # perms.only_profiles narrows them to named zones - without it they apply
     # in EVERY profile the app lives in, and a launcher that may read contacts
     # in Home has no business doing so in Anon.
@@ -126,9 +136,11 @@ while read -r key; do
     # only reason this was not already wrong - in the one place whose entire
     # job is that a launcher which may read contacts in Home may not in Anon.
     only="$(jq -r '.perms.only_profiles // [] | join(" ")' <<<"$app")"
+    scoped_appops='{}'
     if [ -n "$only" ] && ! jq -e --arg k "$key" '((.perms.only_profiles // []) | index($k)) != null' <<<"$app" >/dev/null; then
       skip "$lbl: perms only in [$only], not in '$key'"
     else
+    scoped_appops="$(jq -c '.perms.appops // {}' <<<"$app")"
 
     # The exit code of 'pm grant' cannot decide whether anything happened: it
     # is 0 even when the package does not DECLARE the permission, in which
@@ -196,13 +208,26 @@ while read -r key; do
       fi
     fi
 
-    # AppOps
+    # Top-level appops still apply everywhere. A scoped value overrides the
+    # same key in its selected zones.
+    appops="$(jq -r --argjson scoped "$scoped_appops" '
+      ((.appops // {}) + $scoped) | to_entries[]? | "\(.key)=\(.value)"
+    ' <<<"$app")"
     while read -r line; do
       [ -z "$line" ] && continue
       op="${line%%=*}"; val="${line#*=}"
-      ash appops set --user "$uid" "$pkg" "$op" "$val" 2>/dev/null \
-        && ok "$lbl: appops $op=$val" || warn "$lbl: appops $op failed"
-    done < <(jq -r '.appops // {} | to_entries[]? | "\(.key)=\(.value)"' <<<"$app")
+      if appop_matches "$uid" "$pkg" "$op" "$val"; then
+        skip "$lbl: appops $op=$val"
+      elif ! ash appops set --user "$uid" "$pkg" "$op" "$val" 2>/dev/null; then
+        warn "$lbl: appops $op failed"
+      elif [ "$DRY_RUN" != "1" ]; then
+        if appop_matches "$uid" "$pkg" "$op" "$val"; then
+          ok "$lbl: appops $op=$val"
+        else
+          warn "$lbl: appops $op did not read back as $val"
+        fi
+      fi
+    done <<<"$appops"
 
   done < <(apps_for_profile "$key")
 done < <(profile_keys)

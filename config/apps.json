@@ -131,7 +131,7 @@
         "anon"
       ],
       "net": true,
-      "notes": "Only browser in Anon. Fetched from dist.torproject.org and verified against the Tor Browser Developers GPG signature (keys/torbrowser.asc, EF6E286DDA85EA2A4BA7DE684E2C6E8793298290) - the one app in this catalog whose binary is checked by an upstream signature instead of trust on first use. Exclude it from Orbot per-app routing: it brings its own Tor (Tor over Tor)."
+      "notes": "Only browser in Anon. Fetched from dist.torproject.org and verified against the Tor Browser Developers GPG signature (keys/torbrowser.asc, EF6E286DDA85EA2A4BA7DE684E2C6E8793298290) - the one app in this catalog whose binary is checked by an upstream signature instead of trust on first use. Keep it inside Orbot routing in Anon. Under Android VPN lockdown, excluding the app would block its network. Tor Browser also runs its own Tor client."
     },
     {
       "id": "goscamera",
@@ -217,6 +217,14 @@
       ],
       "net": true,
       "upstream": "https://github.com/accrescent/accrescent",
+      "perms": {
+        "only_profiles": [
+          "home"
+        ],
+        "appops": {
+          "REQUEST_INSTALL_PACKAGES": "allow"
+        }
+      },
       "notes": "A curated store with server-side pinned developer keys, in every zone so an app can be installed there interactively - without the host, and without waiting for the next provisioning run. Fetched from the project's own GitHub release, which is what accrescent.app links to for bootstrapping; the signer is the one privacyguides records for the client. The chain can put any already-installed package into a zone with pm install-existing, so this is for the case the chain cannot serve: you, standing in a zone, wanting something now."
     },
     {
@@ -431,7 +439,12 @@
         "anon"
       ],
       "net": true,
-      "notes": "Always-on VPN + 'block connections without VPN'. EXCLUDE Tor Browser."
+      "perms": {
+        "grant": [
+          "android.permission.POST_NOTIFICATIONS"
+        ]
+      },
+      "notes": "Always-on VPN and lockdown. Keep Tor Browser inside Orbot routing. Orbot requires notifications to start the VPN."
     },
     {
       "id": "lawnicons",
