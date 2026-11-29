@@ -13,12 +13,14 @@
 # - `pm install-existing --user N` adds a user and keeps the installer.
 #
 # Device layout: FAKE_DEV/users (one uid per line), FAKE_DEV/pkg/<pkg>/{users,
-# installer,vc}, FAKE_DEV/appops/<uid>, FAKE_DEV/grants/<uid>, FAKE_DEV/idle.
+# installer,vc}, FAKE_DEV/appops/<uid>, FAKE_DEV/uid-appops/<uid>,
+# FAKE_DEV/grants/<uid>, FAKE_DEV/idle.
 # An APK fixture is a text file: "pkg=<name>" and "vc=<versionCode>" lines.
 # Every mutating command is appended to FAKE_DEV/log; anything not modelled
 # fails loudly, so a case cannot pass by reaching a call nobody answered.
 #   FAKE_GRANT_NOOP=1   pm grant exits 0 and changes nothing (as for an
 #                       undeclared permission)
+#   FAKE_APPOP_SET_FAIL=<op>  appops set fails without writing that operation
 #   FAKE_IDLE_NOOP=1    cmd deviceidle whitelist +x says Added and keeps nothing
 #
 # Users run when listed in FAKE_DEV/running (user 0 always); FAKE_DEV/locked
@@ -119,11 +121,18 @@ case "$1 ${2:-}" in
     [ "${FAKE_GRANT_NOOP:-0}" = 1 ] || printf '%s %s\n' "$5" "$6" >> "$D/grants/$4";;
   "appops set")
     log "$*"; [ "$3" = --user ] || exit 97
+    [ "${FAKE_APPOP_SET_FAIL:-}" != "$6" ] || exit 1
     printf '%s %s %s\n' "$5" "$6" "$7" >> "$D/appops/$4";;
   "appops get")
     [ "$3" = --user ] || exit 97
     m="$(awk -v p="$5" -v o="$6" '$1 == p && $2 == o { m = $3 } END { print m }' "$D/appops/$4" 2>/dev/null)"
-    if [ -n "$m" ]; then printf '%s: %s; time=+1s ago\n' "$6" "$m"; else printf 'No operations.\nDefault mode: default\n'; fi;;
+    uid_mode=""
+    if [ -f "$D/uid-appops/$4" ]; then
+      uid_mode="$(awk -v p="$5" -v o="$6" '$1 == p && $2 == o { m = $3 } END { print m }' "$D/uid-appops/$4")"
+    fi
+    [ -z "$uid_mode" ] || printf 'Uid mode: %s: %s\n' "$6" "$uid_mode"
+    if [ -n "$m" ]; then printf '%s: %s; time=+1s ago\n' "$6" "$m"
+    elif [ -z "$uid_mode" ]; then printf 'No operations.\nDefault mode: default\n'; fi;;
   "cmd deviceidle")
     log "$*"
     [ "${FAKE_IDLE_NOOP:-0}" = 1 ] || printf 'user,%s,10201\n' "${4#+}" >> "$D/idle"; echo "Added: ${4#+}";;

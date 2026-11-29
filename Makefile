@@ -9,6 +9,7 @@ check: ## Check JSON + bash syntax + catalog consistency locally
 	@out="$$(config/check-json.test.sh 2>&1)" && echo "ok: json check (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@for f in $$(find . -name '*.sh'); do bash -n $$f || exit 1; done; echo "ok: bash -n"
 	@out="$$(tests/commit-msg.test.sh 2>&1)" && echo "ok: commit-msg hook (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
+	@out="$$(tests/manual-findings.test.sh 2>&1)" && echo "ok: manual checklist and app permission declarations (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(tests/theming.test.sh 2>&1)" && echo "ok: theming keeps failed zones pending (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(tests/pr-gate.test.sh 2>&1)" && echo "ok: pr-gate branch deletion (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(tests/identity.test.sh 2>&1)" && echo "ok: e2e shell identity (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }

@@ -53,7 +53,11 @@ mkdir -p "$(dirname "$OUT")"
   echo
   echo "## 2. Sandboxed Play Services"
   echo
-  echo "GrapheneOS Apps app -> install \"Google Play\". 3 taps, deliberately not scriptable."
+  echo "Open the GrapheneOS App Store in the target zone and install **Google Play services**."
+  echo "The App Store installs Google Play services and Google Play Store together."
+  echo "A fresh setup does not need a separate Google Services Framework installation."
+  echo "Keep Google Services Framework on older installs that already have it."
+  echo "See the [GrapheneOS installation guide](https://grapheneos.org/usage#sandboxed-google-play-installation)."
   echo
   echo "- [ ] **Cloud**: sandboxed Play + throwaway account #1"
   echo "- [ ] **Gadgets**: sandboxed Play + throwaway account #2 *(test first whether it's even needed)*"
@@ -102,13 +106,16 @@ mkdir -p "$(dirname "$OUT")"
   echo "| Cloud | RethinkDNS (monitor/block) | - |"
   echo "| Gadgets | RethinkDNS (aggressive) | - |"
   echo "| Ops | Tailscale (business tailnet) | - |"
-  echo "| Anon | Orbot | Always-on VPN **+ \"block connections without VPN\"**, **exclude** Tor Browser from the per-app routing (Tor-over-Tor) |"
+  echo "| Anon | Orbot | Always-on VPN and **block connections without VPN**. Keep Tor Browser inside Orbot routing. |"
   echo
   echo "Always-on, lockdown, **and the VPN consent** are set by \`provision/35-vpn.sh\`"
   echo "(the consent dialog only records the \`ACTIVATE_VPN\` AppOp, and appops is"
   echo "adb-settable). What is left by hand:"
   echo
-  echo "- [ ] **Anon**: exclude Tor Browser from Orbot's per-app routing (Tor-over-Tor)"
+  echo "Under Anon lockdown, an app excluded from Orbot has no network. Tor Browser"
+  echo "uses its own Tor client inside Orbot's tunnel, so Tor-over-Tor is intentional."
+  echo
+  echo "- [ ] **Anon**: remove any existing Tor Browser exclusion from Orbot's per-app routing."
   echo "- [ ] Check globally: **Private DNS = off** (collides with the per-profile VPNs)"
   echo
   echo "## 6. Network to set up, then closed again"
@@ -135,39 +142,24 @@ mkdir -p "$(dirname "$OUT")"
   echo "provision/20-permissions.sh   # restores the catalog state"
   echo "\`\`\`"
   echo
-  echo "## 7. Background operation - only ONE secondary profile!"
+  echo "## 7. Allow running in background"
   echo
-  echo "GrapheneOS only lets **3 users run at the same time**, owner included."
-  echo "If a fourth starts, Android evicts whichever has been in the background the"
-  echo "longest - what got hit in testing was **Cloud**, of all things the profile"
-  echo "that's needed permanently."
+  echo "Fresh secondary users allow background operation by default. Check this"
+  echo "even after a successful provisioning run. Finalizing a stopped user only"
+  echo "ends its current session."
   echo
-  echo "Settings -> System -> Multiple users -> per profile:"
+  echo "From Home (Owner), open Settings → System → Multiple users. Select each"
+  echo "secondary user and check **Allow running in background**:"
   echo
-  echo "- [ ] **Cloud: \"Run in background\" = ON** (anything that has to stay reachable"
-  echo "      while you are elsewhere: a car key, a door lock, work push notifications)"
-  echo "- [ ] **Gadgets: OFF**"
-  echo "- [ ] **Ops: OFF**"
-  echo "- [ ] **Lab: OFF**"
-  echo "- [ ] **Anon: OFF**"
+  echo "- [ ] **Cloud: ON** so it can stay reachable while another zone is in use"
+  echo "- [ ] **Gadgets, Ops, Lab and Anon: OFF** so leaving a zone ends its session"
   echo
-  echo "> Turning on background operation for a **second** secondary profile kicks"
-  echo "> Cloud out on the next profile switch - the car key and the work"
-  echo "> notifications then die silently, without an error message."
+  echo "The setting applies to full secondary users. Work shares its owner's session."
+  echo "The switch controls the inverted UserManager restriction \`no_run_in_background\`."
+  echo "ADB shell does not have MANAGE_USERS, so this check is manual."
   echo
-  echo "Not settable via adb - confirmed, not just suspected: the switch is a"
-  echo "UserManager restriction (\`no_run_in_background\`, inverted), and restrictions"
-  echo "go only through the DevicePolicyManager - settable by a device owner **or a"
-  echo "profile owner**, per AOSP's documentation on the constant. Device-owner"
-  echo "provisioning would contradict the MAM-only approach (unmanaged device);"
-  echo "a profile owner per zone would not, in principle. But GrapheneOS ships"
-  echo "secondary users with the restriction already SET and the toggle clears it,"
-  echo "so Cloud needs it cleared - and whether a profile owner may clear a base"
-  echo "restriction set by the system is unverified. Stays manual."
-  echo
-  echo "Remember for everyday use: you don't leave a profile with background"
-  echo "operation enabled by simply switching away, but via \"End session\" ->"
-  echo "the owner lock screen. So the route from Ops to Gadgets always goes via Home."
+  echo "The device can run three users at once, including Home (Owner). Starting"
+  echo "more secondary users can evict Cloud even with its switch on."
   echo
   # Notification forwarding has been automated since 30-settings.sh (secure
   # setting send_censored_notifications_to_current_user per profile from
