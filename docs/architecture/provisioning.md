@@ -41,6 +41,7 @@ run alone.
 | `35-vpn` | the always-on VPN slot per zone, with lockdown where the zone demands it |
 | `40-theming` | Monet palette, dark mode, status bar, the HOME role, the keyboard |
 | `45-launcher-config` | pushes the launcher config per profile, reloads it, reads it back |
+| `46-keyboard-settings` | applies Andashi Keyboard preferences in unlocked zones and verifies the requested values |
 | `50-updater-config` | hands each zone's updater its config, reads back the hash it loaded, starts a check |
 | `90-manual` | generates `MANUAL.md` from what is deliberately not scriptable |
 | `99-finalize` | brings each zone to its declared runtime state, stopping what must be stopped |
@@ -79,6 +80,12 @@ the same generated launcher file in step 45. Its shell-restricted state
 provider exposes only the glass settings and Material colors it consumes.
 The host checks both the file hash and the effective appearance. Existing
 HeliBoard installs continue through the manual flow above.
+
+`46-keyboard-settings.sh` reads the optional catalog `keyboard.json`. It
+merges shared preferences with per-zone overrides and verifies each requested
+field using Andashi Keyboard's state provider. Stopped or locked zones keep a
+pending keyboard entry until a later apply can reach them. The step leaves
+user runtime state alone, and Work uses its parent profile's keyboard.
 
 ## Verifying, and the one recurring defect
 

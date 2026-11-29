@@ -20,10 +20,13 @@ t "chain order, whatever the input order"  "$(steps_for_sections launcher settin
 t "an updater change is one step"        "$(steps_for_sections updater | j)" "50-updater-config"
 t "after the launcher, before the manual" "$(steps_for_sections manual updater launcher | j)" "45-launcher-config 50-updater-config 90-manual"
 t "each step once"                         "$(steps_for_sections theme launcher | j)" "40-theming 45-launcher-config"
-t "apps start zones, so finalize follows"  "$(steps_for_sections apps | j)" "10-apps 20-permissions 45-launcher-config 90-manual 99-finalize"
+t "apps start zones, so finalize follows"  "$(steps_for_sections apps | j)" "10-apps 20-permissions 45-launcher-config 46-keyboard-settings 90-manual 99-finalize"
 t "permissions start zones too"            "$(steps_for_sections permissions | j)" "20-permissions 99-finalize"
 t "settings start nothing: no finalize"    "$(steps_for_sections settings | j)" "30-settings"
 steps_for_sections themes >/dev/null 2>&1; t "an unknown section refuses" "$?" "1"
+
+t "keyboard settings run independently" "$(steps_for_sections keyboard | j)" "46-keyboard-settings"
+t "a keyboard catalog change reaches its own step" "$(changed_sections 'keyboard.json old' 'keyboard.json new' | j)" "keyboard"
 
 echo "changed sections"
 old=$'profiles.json p1\napps.json a1\nsettings.json s1\ntheming.json t1\nfeatures.json f1\nupdater.json u1\nwallpapers w1'
@@ -31,11 +34,31 @@ t "nothing changed"                   "$(changed_sections "$old" "$old" | j)" ""
 t "theming.json: theme and launcher"  "$(changed_sections "$old" "${old/t1/t2}" | j)" "theme launcher"
 t "new bytes under an old image name" "$(changed_sections "$old" "${old/w1/w2}" | j)" "launcher"
 t "apps.json"                         "$(changed_sections "$old" "${old/a1/a2}" | j)" "apps permissions launcher manual"
-t "profiles.json is everything"       "$(changed_sections "$old" "${old/p1/p2}" | j)" "profiles apps permissions settings vpn theme launcher updater manual"
-t "never applied is everything"       "$(changed_sections "" "$old" | j)" "profiles apps permissions settings vpn theme launcher updater manual"
+t "profiles.json is everything"       "$(changed_sections "$old" "${old/p1/p2}" | j)" "profiles apps permissions settings vpn theme launcher keyboard updater manual"
+t "never applied is everything"       "$(changed_sections "" "$old" | j)" "profiles apps permissions settings vpn theme launcher keyboard updater manual"
 t "the zone's updater config"           "$(changed_sections "$old" "${old/u1/u2}" | j)" "updater"
 t "a record from before the updater: owes it" "$(changed_sections "${old/$'\nupdater.json u1'/}" "$old" | j)" "updater"
 t "an input the record lacks counts"  "$(changed_sections "${old/$'\nwallpapers w1'/}" "$old" | j)" "launcher"
+
+echo "keyboard settings snapshots"
+keyboard_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+keyboard_tmp="$(mktemp -d)"
+# shellcheck disable=SC2034
+(
+  REPO_ROOT="$keyboard_root" STATE_DIR="$keyboard_tmp/state" APKS_DIR="$keyboard_root/apks"
+  CONFIG_DIR="$keyboard_tmp/config"
+  cp -r "$keyboard_root/config" "$CONFIG_DIR"
+  k_hash() { zone_snapshot "$1" | awk '$1 == "keyboard.json" {print $2}'; }
+  before_home="$(k_hash home)"
+  before_lab="$(k_hash lab)"
+  printf '%s\n' '{"per_profile":{"lab":{"split":{"folded":true}}}}' > "$CONFIG_DIR/keyboard.json"
+  after_home="$(k_hash home)"
+  after_lab="$(k_hash lab)"
+  printf '%s|%s\n' "$([ "$before_home" = "$after_home" ] && echo same)" \
+    "$(changed_sections "keyboard.json $before_lab" "keyboard.json $after_lab" | j)"
+) > "$keyboard_tmp/result" 2>&1
+t "a Lab override moves only Lab's snapshot" "$(cat "$keyboard_tmp/result")" "same|keyboard"
+rm -rf "$keyboard_tmp"
 
 echo "the updater's snapshot follows the catalog, not the last regenerate"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
