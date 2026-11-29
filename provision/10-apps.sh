@@ -33,7 +33,38 @@ REMOVE_FAILED=()
 # package whose installer of record could not be moved to it. Every zone is
 # still attempted; the step fails at the end, as for removals.
 UPDATER_FAILED=()
+HOME_RESTORE_FAILED=0
 installed_record() { printf '%s/installed/%s/%s' "$STATE_DIR" "$(device_id)" "$1"; }
+
+launcher_has_focus() {   # $1=uid $2=pkg
+  local windows
+  windows="$(ash_ro dumpsys window displays 2>/dev/null)" || return 1
+  awk -v user="u$1" -v pkg="$2" '
+    $1 ~ /^mCurrentFocus=/ { owns_focus = ($2 == user && index($3, pkg "/") == 1); exit }
+    END { exit !owns_focus }
+  ' <<<"$windows"
+}
+
+restore_launcher_home() {   # $1=previous foreground user $2=pkg
+  local user="$1" pkg="$2" current attempt
+  current="$(ash_ro am get-current-user 2>/dev/null | tr -d '\r')" || return 1
+  [[ "$current" =~ ^[0-9]+$ ]] || return 1
+  [ "$current" = "$user" ] || return 0
+  ash am start -W --user "$user" -a android.intent.action.MAIN \
+    -c android.intent.category.HOME -p "$pkg" >/dev/null || return 1
+  # am start can exit successfully while Launcher3 stays in front.
+  for ((attempt = 0; attempt < 6; attempt++)); do
+    if launcher_has_focus "$user" "$pkg"; then
+      ok "HOME restored in foreground user $user"
+      return 0
+    fi
+    current="$(ash_ro am get-current-user 2>/dev/null | tr -d '\r')" || return 1
+    [[ "$current" =~ ^[0-9]+$ ]] || return 1
+    [ "$current" = "$user" ] || return 0
+    sleep 1
+  done
+  return 1
+}
 
 # An APK is installed ONCE for the whole device - every user shares that code
 # path - so the pinned version is enforced once per package, not once per
@@ -86,13 +117,26 @@ ensure_pinned_version() {   # $1=pkg $2=label $3=source
       return 0
     fi
     [ "$DRY_RUN" = "1" ] && { printf '   [dry-run] %s: installer %s -> %s\n' "$lbl" "${inst:-?}" "$UPDATER_PKG"; return 0; }
-    if adb_ install "${iargs[@]}" --user "$holder" -r "$apk" >/dev/null \
-       && [ "$(installer_of "$pkg" "$holder")" = "$UPDATER_PKG" ]; then
-      ok "$lbl: handed to the updater (installer was ${inst:-null})"
-    else
-      warn "$lbl: installer of record stays '${inst:-null}' - the updater cannot update it silently"
-      UPDATER_FAILED+=("$lbl: installer of record is ${inst:-null}, not the updater")
+    local launcher active focused_user=""
+    launcher="$(jq -r '.launchers[.launcher // ""].pkg // empty' "$CONFIG_DIR/theming.json" 2>/dev/null)" || launcher=""
+    if [ "$pkg" = "$launcher" ]; then
+      active="$(ash_ro am get-current-user 2>/dev/null | tr -d '\r')" || active=""
+      if [[ "$active" =~ ^[0-9]+$ ]] && launcher_has_focus "$active" "$pkg"; then
+        focused_user="$active"
+      fi
     fi
+    if adb_ install "${iargs[@]}" --user "$holder" -r "$apk" >/dev/null; then
+      if [ -n "$focused_user" ] && ! restore_launcher_home "$focused_user" "$pkg"; then
+        warn "$lbl: launcher is not in the foreground after the installer handoff (user $focused_user)"
+        HOME_RESTORE_FAILED=1
+      fi
+      if [ "$(installer_of "$pkg" "$holder")" = "$UPDATER_PKG" ]; then
+        ok "$lbl: handed to the updater (installer was ${inst:-null})"
+        return 0
+      fi
+    fi
+    warn "$lbl: installer of record stays '${inst:-null}' - the updater cannot update it silently"
+    UPDATER_FAILED+=("$lbl: installer of record is ${inst:-null}, not the updater")
     return 0
   fi
 
@@ -398,4 +442,5 @@ if [ "${#REMOVE_FAILED[@]}" -gt 0 ]; then
   for e in "${REMOVE_FAILED[@]}"; do printf '     %s\n' "$e" >&2; done
   die "apps: removals failed - see above"
 fi
+[ "$HOME_RESTORE_FAILED" = 0 ] || die "apps: the launcher did not return to the foreground after handoff"
 [ "${#UPDATER_FAILED[@]}" = 0 ] || die "apps: the updater cannot keep everything current - see above"

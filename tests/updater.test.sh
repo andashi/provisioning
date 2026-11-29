@@ -41,6 +41,8 @@ JSON
 ]}
 JSON
   echo '{"features": {}}' > "$CONFIG_DIR/features.json"
+  echo '{"launcher":"andashi-home","launchers":{"andashi-home":{"pkg":"org.andashi.home"}}}' > "$CONFIG_DIR/theming.json"
+  apk org.andashi.home 0.14.0 140
   apk "$U" 1.0 10; apk t.tor 15.0 150; apk p.play 1.0 1
 }
 # The device as it is: put a package there directly.
@@ -55,10 +57,10 @@ installs() { grep -c '^install ' "$tmp/dev/log"; }
 # Runs bash code with the libraries loaded, in a subshell, because die exits.
 run() {
   ( source "$root/lib/common.sh"; source "$root/lib/updater.sh"
-    eval "$(sed -n '/^ensure_pinned_version() {/,/^}/p; /^user_holding() {/,/^}/p' "$root/provision/10-apps.sh")"
-    declare -A _PIN_CHECKED=(); UPDATER_FAILED=()
+    eval "$(sed -n '/^launcher_has_focus() {/,/^}/p; /^restore_launcher_home() {/,/^}/p; /^ensure_pinned_version() {/,/^}/p; /^user_holding() {/,/^}/p' "$root/provision/10-apps.sh")"
+    declare -A _PIN_CHECKED=(); UPDATER_FAILED=(); HOME_RESTORE_FAILED=0
     eval "$1"; rc=$?
-    printf 'ARGS=%s\nFAILED=%s\n' "${INSTALLER_ARGS[*]:-}" "${#UPDATER_FAILED[@]}"
+    printf 'ARGS=%s\nFAILED=%s\nHOME_RESTORE_FAILED=%s\n' "${INSTALLER_ARGS[*]:-}" "${#UPDATER_FAILED[@]}" "$HOME_RESTORE_FAILED"
     exit $rc ) > "$tmp/out" 2>&1
 }
 
@@ -156,6 +158,27 @@ t "device ahead of the host, installer stripped: said, not failed" '[ $? = 0 ] &
 fresh without; dev_has t.tor 140 null 15
 run 'ensure_updater_device; ensure_pinned_version t.tor Tor torproject'
 t "no updater: the upgrade names no installer, but still a user" '[ $? = 0 ] && grep -q "^install --user 15 -r " "$tmp/dev/log" && [ "$(users t.tor)" = "15 " ]'
+
+launcher_handoff() {
+  fresh
+  dev_has "$U" 10 "$U" 0 15
+  dev_has org.andashi.home 140 null 0 15
+  echo "user,$U,10201" > "$tmp/dev/idle"
+  echo 15 > "$tmp/dev/current"
+  printf 'u15 %s\n' "${1:-org.andashi.home/.LauncherActivity}" > "$tmp/dev/focus"
+}
+launcher_handoff
+run 'ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
+t "handoff through user 0 restores HOME in foreground user 15" '[ $? = 0 ] && grep -q "^install -i $U --user 0 -r " "$tmp/dev/log" && grep -q "^am start -W --user 15 " "$tmp/dev/log" && grep -qx "u15 org.andashi.home/.LauncherActivity" "$tmp/dev/focus"'
+launcher_handoff com.android.settings/.Settings
+run 'ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
+t "handoff leaves a different foreground app alone" '[ $? = 0 ] && ! grep -q "^am start " "$tmp/dev/log" && grep -qx "u15 com.android.settings/.Settings" "$tmp/dev/focus"'
+launcher_handoff
+FAKE_SWITCH_ON_INSTALL=0 run 'ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
+t "handoff does not start HOME after a user switch" '[ $? = 0 ] && ! grep -q "^am start " "$tmp/dev/log"'
+launcher_handoff
+FAKE_HOME_NOOP=1 run 'sleep() { :; }; ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
+t "a HOME intent that leaves Launcher3 visible is reported" 'grep -qx "HOME_RESTORE_FAILED=1" "$tmp/out" && grep -q "not in the foreground" "$tmp/out"'
 
 t "no install anywhere in 10-apps.sh or 00-profiles.sh without --user" \
   '! grep -nE "adb_ install" "$root/provision/10-apps.sh" "$root/provision/00-profiles.sh" | grep -v -- "--user"'
