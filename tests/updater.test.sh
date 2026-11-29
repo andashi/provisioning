@@ -57,7 +57,7 @@ installs() { grep -c '^install ' "$tmp/dev/log"; }
 # Runs bash code with the libraries loaded, in a subshell, because die exits.
 run() {
   ( source "$root/lib/common.sh"; source "$root/lib/updater.sh"
-    eval "$(sed -n '/^launcher_has_focus() {/,/^}/p; /^restore_launcher_home() {/,/^}/p; /^ensure_pinned_version() {/,/^}/p; /^user_holding() {/,/^}/p' "$root/provision/10-apps.sh")"
+    eval "$(sed -n '/^foreground_package() {/,/^}/p; /^restore_launcher_home() {/,/^}/p; /^ensure_pinned_version() {/,/^}/p; /^user_holding() {/,/^}/p' "$root/provision/10-apps.sh")"
     declare -A _PIN_CHECKED=(); UPDATER_FAILED=(); HOME_RESTORE_FAILED=0
     eval "$1"; rc=$?
     printf 'ARGS=%s\nFAILED=%s\nHOME_RESTORE_FAILED=%s\n' "${INSTALLER_ARGS[*]:-}" "${#UPDATER_FAILED[@]}" "$HOME_RESTORE_FAILED"
@@ -173,6 +173,9 @@ t "handoff through user 0 restores HOME in foreground user 15" '[ $? = 0 ] && gr
 launcher_handoff com.android.settings/.Settings
 run 'ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
 t "handoff leaves a different foreground app alone" '[ $? = 0 ] && ! grep -q "^am start " "$tmp/dev/log" && grep -qx "u15 com.android.settings/.Settings" "$tmp/dev/focus"'
+launcher_handoff
+FAKE_APP_ON_INSTALL=com.android.settings/.Settings run 'ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
+t "handoff preserves an app opened during the install" '[ $? = 0 ] && ! grep -q "^am start " "$tmp/dev/log" && grep -qx "u15 com.android.settings/.Settings" "$tmp/dev/focus"'
 launcher_handoff
 FAKE_SWITCH_ON_INSTALL=0 run 'ensure_updater_device; ensure_pinned_version org.andashi.home Home obtainium'
 t "handoff does not start HOME after a user switch" '[ $? = 0 ] && ! grep -q "^am start " "$tmp/dev/log"'

@@ -32,12 +32,24 @@ case "$1 $2" in
           [ ! -f "$D/vanadium-disabled" ] && echo package:app.vanadium.browser
           exit 0
         fi
+        if [ "$4" = -d ] && [ "$5 $6 $7" = "--user 0 app.vanadium.browser" ]; then
+          [ ! -f "$D/vanadium-disabled" ] || echo package:app.vanadium.browser
+          exit 0
+        fi
+        if [ "$*" = "pm list packages --user 0 app.vanadium.browser" ]; then
+          echo package:app.vanadium.browser
+          exit 0
+        fi
         printf 'package:org.andashi.home\npackage:helium314.keyboard\n';;
     esac;;
   "pm disable-user")
     [ "$3 $4 $5" = "--user 0 app.vanadium.browser" ] || exit 97
     echo disable >> "$D/browser-actions"
     noop browser || touch "$D/vanadium-disabled";;
+  "pm enable")
+    [ "$3 $4 $5" = "--user 0 app.vanadium.browser" ] || exit 97
+    echo enable >> "$D/browser-actions"
+    noop browser || rm -f "$D/vanadium-disabled";;
   "cmd package")
     [ "$*" = "cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.org" ] || exit 97
     deny resolve && exit 1
@@ -51,6 +63,7 @@ case "$1 $2" in
     else deny "$k" && exit 1; noop "$k" && exit 0; grep -v "^$u $ns $k=" "$D/settings" > "$D/s.new" 2>/dev/null; echo "$u $ns $k=$7" >> "$D/s.new"; mv "$D/s.new" "$D/settings"; fi;;
   "cmd role")
     if [ "$3" = get-role-holders ]; then awk -v u="$5" -v r="$6" '$1==u && $2==r {print $3}' "$D/roles" 2>/dev/null
+    elif [ "$6 $7" = "android.app.role.BROWSER app.vanadium.browser" ] && [ -f "$D/vanadium-disabled" ]; then exit 1
     else deny home || echo "$5 $6 $7" >> "$D/roles"; fi;;
   "ime list") echo "helium314.keyboard/.LatinIME";;
   "ime enable") :;;
@@ -114,6 +127,14 @@ fresh; browser_none; FAKE_NOOP=resolve run
 t "empty resolver output leaves the zone pending" '[ $? != 0 ] && owed && grep -q "HTTPS link resolves to <empty>" "$tmp/out"'
 fresh; browser_none; DRY_RUN=1 run
 t "dry run leaves Vanadium alone" '[ $? = 0 ] && [ ! -e "$FAKE/vanadium-disabled" ]'
+
+fresh; touch "$FAKE/vanadium-disabled"
+jq '.profiles[0].browser = "app.vanadium.browser"' "$CONFIG_DIR/profiles.json" > "$tmp/profiles.json"
+mv "$tmp/profiles.json" "$CONFIG_DIR/profiles.json"
+run
+t "a named Vanadium browser can be restored after browser none" '[ $? = 0 ] && [ ! -e "$FAKE/vanadium-disabled" ] && grep -q "links resolve to it" "$tmp/out"'
+run
+t "... an already enabled named browser does not get enabled twice" '[ $? = 0 ] && [ "$(grep -c "^enable$" "$FAKE/browser-actions")" = 1 ]'
 
 printf '\n  %d ok, %d failed\n' "$pass" "$fail"
 [ "$fail" = 0 ]

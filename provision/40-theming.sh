@@ -91,6 +91,36 @@ disable_zone_browser() {   # $1=uid
   fi
 }
 
+set_zone_browser() {   # $1=uid $2=package
+  local uid="$1" pkg="$2" disabled holder link_to
+  if ! pkg_installed_for_user "$pkg" "$uid"; then
+    failed "browser $pkg not installed (user $uid) - run 10-apps.sh first"
+    return
+  fi
+  if ! disabled="$(ash_ro pm list packages -d --user "$uid" "$pkg" 2>/dev/null | tr -d '\r')"; then
+    failed "browser $pkg: could not read its enabled state"
+    return
+  fi
+  # A named browser may have been disabled by the previous policy.
+  if grep -Fxq "package:$pkg" <<<"$disabled" &&
+     ! ash pm enable --user "$uid" "$pkg" >/dev/null; then
+    failed "browser $pkg: could not enable it (user $uid)"
+    return
+  fi
+  holder="$(ash_ro cmd role get-role-holders --user "$uid" android.app.role.BROWSER 2>/dev/null | tr -d '\r')" || holder=""
+  if [ "$holder" != "$pkg" ]; then
+    ash cmd role add-role-holder --user "$uid" android.app.role.BROWSER "$pkg" >/dev/null || true
+  fi
+  [ "$DRY_RUN" != "1" ] || return 0
+  holder="$(ash_ro cmd role get-role-holders --user "$uid" android.app.role.BROWSER 2>/dev/null | tr -d '\r')" || holder=""
+  link_to="$(resolve_https "$uid" | tail -1)" || link_to=""
+  if [ "$holder" = "$pkg" ] && [ "${link_to%%/*}" = "$pkg" ]; then
+    ok "browser: $pkg (role held, links resolve to it)"
+  else
+    failed "browser: wanted $pkg, role is ${holder:-<empty>}, a link resolves to ${link_to:-<nothing>}"
+  fi
+}
+
 log "Global animation scales (device-wide)"
 ZONE_FAILED=0
 while read -r line; do
@@ -198,23 +228,7 @@ while read -r key; do
 
   # ---- Named default browser ----
   if [ -n "$zone_browser" ] && [ "$zone_browser" != "none" ]; then
-    if pkg_installed_for_user "$zone_browser" "$uid"; then
-      cur_browser="$(ash_ro cmd role get-role-holders --user "$uid" android.app.role.BROWSER 2>/dev/null | tr -d '\r')" || cur_browser=""
-      if [ "$cur_browser" != "$zone_browser" ]; then
-        ash cmd role add-role-holder --user "$uid" android.app.role.BROWSER "$zone_browser" >/dev/null || true
-      fi
-      if [ "$DRY_RUN" != "1" ]; then
-        cur_browser="$(ash_ro cmd role get-role-holders --user "$uid" android.app.role.BROWSER 2>/dev/null | tr -d '\r')" || cur_browser=""
-        link_to="$(resolve_https "$uid" | tail -1)" || link_to=""
-        if [ "$cur_browser" = "$zone_browser" ] && [ "${link_to%%/*}" = "$zone_browser" ]; then
-          ok "browser: $zone_browser (role held, links resolve to it)"
-        else
-          failed "browser: wanted $zone_browser, role is ${cur_browser:-<empty>}, a link resolves to ${link_to:-<nothing>}"
-        fi
-      fi
-    else
-      failed "browser $zone_browser not installed (user $uid) - run 10-apps.sh first"
-    fi
+    set_zone_browser "$uid" "$zone_browser"
   fi
 
   # ---- Keyboard: default IME ----

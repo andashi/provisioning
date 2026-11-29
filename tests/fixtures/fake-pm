@@ -67,6 +67,9 @@ cmd_install() {
   if [ -f "$D/focus" ] && [[ "$(cat "$D/focus")" == *" $pkg/"* ]]; then
     printf 'u%s com.android.launcher3/.Launcher\n' "$(cat "$D/current")" > "$D/focus"
   fi
+  if [ -n "${FAKE_APP_ON_INSTALL:-}" ]; then
+    printf 'u%s %s\n' "$(cat "$D/current")" "$FAKE_APP_ON_INSTALL" > "$D/focus"
+  fi
   if [ -n "${FAKE_SWITCH_ON_INSTALL:-}" ]; then
     printf '%s\n' "$FAKE_SWITCH_ON_INSTALL" > "$D/current"
   fi
