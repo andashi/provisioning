@@ -27,8 +27,24 @@ case "$1 $2" in
   "am get-current-user") echo 0;;
   "pm list") case "$3" in
       users) printf 'Users:\n\tUserInfo{0:Owner:c13} running\n';;
-      packages) printf 'package:org.andashi.home\npackage:helium314.keyboard\n';;
+      packages)
+        if [ "$4" = -e ] && [ "$5 $6 $7" = "--user 0 app.vanadium.browser" ]; then
+          [ ! -f "$D/vanadium-disabled" ] && echo package:app.vanadium.browser
+          exit 0
+        fi
+        printf 'package:org.andashi.home\npackage:helium314.keyboard\n';;
     esac;;
+  "pm disable-user")
+    [ "$3 $4 $5" = "--user 0 app.vanadium.browser" ] || exit 97
+    echo disable >> "$D/browser-actions"
+    noop browser || touch "$D/vanadium-disabled";;
+  "cmd package")
+    [ "$*" = "cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://example.org" ] || exit 97
+    deny resolve && exit 1
+    noop resolve && exit 0
+    if [ ! -f "$D/vanadium-disabled" ]; then echo app.vanadium.browser/.IntentDispatcher
+    elif [ -f "$D/other-browser" ]; then echo org.example.other/.BrowserActivity
+    else echo 'No activity found'; fi;;
   "settings --user")
     u="$3"; op="$4"; ns="$5"; k="$6"
     if [ "$op" = get ]; then awk -v p="$u $ns $k=" 'index($0,p)==1{print substr($0,length(p)+1)}' "$D/settings" 2>/dev/null
@@ -78,6 +94,26 @@ fresh; FAKE_NOOP=ui_night_mode run
 t "a setting that exits 0 and does not take: fails, stays owed" '[ $? != 0 ] && owed && grep -q "ui_night_mode reads" "$tmp/out"'
 fresh; FAKE_NOOP=ime run
 t "a keyboard that exits 0 and does not take: fails, stays owed" '[ $? != 0 ] && owed && grep -q "does not read back" "$tmp/out"'
+
+browser_none() {
+  jq '.profiles[0].browser = "none"' "$CONFIG_DIR/profiles.json" > "$tmp/profiles.json"
+  mv "$tmp/profiles.json" "$CONFIG_DIR/profiles.json"
+}
+
+fresh; browser_none; run
+t "browser none disables Vanadium and reads back no HTTPS handler" '[ $? = 0 ] && [ -f "$FAKE/vanadium-disabled" ] && grep -q "HTTPS links have no handler" "$tmp/out"'
+run
+t "... a second run does not disable it again" '[ $? = 0 ] && [ "$(wc -l < "$FAKE/browser-actions")" = 1 ]'
+fresh; browser_none; FAKE_NOOP=browser run
+t "a disable that exits zero without taking leaves the zone pending" '[ $? != 0 ] && owed && grep -q "Vanadium is still enabled" "$tmp/out"'
+fresh; browser_none; touch "$FAKE/other-browser"; run
+t "a different HTTPS handler leaves the zone pending" '[ $? != 0 ] && owed && grep -q "org.example.other/.BrowserActivity" "$tmp/out"'
+fresh; browser_none; FAKE_DENY=resolve run
+t "a failed resolver read leaves the zone pending" '[ $? != 0 ] && owed && grep -q "could not read HTTPS link resolution" "$tmp/out"'
+fresh; browser_none; FAKE_NOOP=resolve run
+t "empty resolver output leaves the zone pending" '[ $? != 0 ] && owed && grep -q "HTTPS link resolves to <empty>" "$tmp/out"'
+fresh; browser_none; DRY_RUN=1 run
+t "dry run leaves Vanadium alone" '[ $? = 0 ] && [ ! -e "$FAKE/vanadium-disabled" ]'
 
 printf '\n  %d ok, %d failed\n' "$pass" "$fail"
 [ "$fail" = 0 ]

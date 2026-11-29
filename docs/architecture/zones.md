@@ -47,14 +47,13 @@ without it, traffic leaves past Tor silently. For **Gadgets** it is what keeps t
 IoT zone from bypassing its own filter. For Tailscale zones it is wrong — Tailscale
 is not a full tunnel, and lockdown would break LAN access and split routing.
 
-Lockdown keeps Anon's *traffic* on Tor; it does not decide which *app* a link opens
-in. Vanadium is a system app present in every user, and without a choice it holds
-the browser role — so a link from Molly or a typed address went to a clearnet
-browser, fingerprint and all, through a tunnel that only hides the address. Anon
-therefore names its browser (`"browser"` in `profiles.json`): `40-theming.sh` gives
-Tor Browser the role and reads back where a plain `https` link resolves, and
-`make check` refuses a zone browser the catalog does not place in that zone
-(provisioning#10).
+Lockdown keeps Anon's traffic on Tor. Browser selection is a separate policy.
+Anon sets `"browser": "none"` in `profiles.json`. `40-theming.sh` disables
+Vanadium for that user and verifies that a plain HTTPS link has no handler.
+Tor Browser can still be launched directly. Its 16.0.3 Android build does
+not qualify for Android's browser role. Any zone using Orbot must explicitly
+declare Tor Browser or `none`. A named browser package must be placed in
+that zone. See [provisioning issue 10](https://github.com/andashi/provisioning/issues/10).
 
 ## Why the model holds
 

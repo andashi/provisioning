@@ -52,6 +52,45 @@ put_setting() {   # $1=uid $2=ns $3=key $4=put-value $5=target-value(raw)
 FAILED_ZONES=()
 failed() { warn "$*"; ZONE_FAILED=1; }
 
+resolve_https() {   # $1=uid, returns the package manager's complete answer
+  ash_ro cmd package resolve-activity --brief --user "$1" -a android.intent.action.VIEW \
+    -c android.intent.category.BROWSABLE -d https://example.org 2>/dev/null | tr -d '\r'
+}
+
+disable_zone_browser() {   # $1=uid
+  local uid="$1" vanadium=app.vanadium.browser enabled resolved
+  if ! enabled="$(ash_ro pm list packages -e --user "$uid" "$vanadium" 2>/dev/null | tr -d '\r')"; then
+    failed "browser none: could not read Vanadium's enabled state"
+    return
+  fi
+  if grep -Fxq "package:$vanadium" <<<"$enabled"; then
+    if [ "$DRY_RUN" = "1" ]; then
+      ash pm disable-user --user "$uid" "$vanadium"
+      return
+    fi
+    if ! ash pm disable-user --user "$uid" "$vanadium" >/dev/null; then
+      failed "browser none: could not disable Vanadium"
+      return
+    fi
+    if ! enabled="$(ash_ro pm list packages -e --user "$uid" "$vanadium" 2>/dev/null | tr -d '\r')"; then
+      failed "browser none: could not read back Vanadium's enabled state"
+      return
+    fi
+    if grep -Fxq "package:$vanadium" <<<"$enabled"; then
+      failed "browser none: Vanadium is still enabled"
+      return
+    fi
+  fi
+
+  if ! resolved="$(resolve_https "$uid")"; then
+    failed "browser none: could not read HTTPS link resolution"
+  elif [ "$resolved" = "No activity found" ]; then
+    ok "browser none: HTTPS links have no handler"
+  else
+    failed "browser none: HTTPS link resolves to ${resolved:-<empty>}"
+  fi
+}
+
 log "Global animation scales (device-wide)"
 ZONE_FAILED=0
 while read -r line; do
@@ -116,6 +155,13 @@ while read -r key; do
   bl="$(theme_field "$key" icon_blacklist)"
   [ -n "$bl" ] && put_setting "$uid" secure icon_blacklist "$bl"
 
+  # The no-browser policy changes Vanadium's state for this user only.
+  # Report another HTTPS handler without disabling an unrelated package.
+  zone_browser="$(profile_field "$key" browser)"
+  if [ "$zone_browser" = "none" ]; then
+    disable_zone_browser "$uid"
+  fi
+
   # ---- Launcher role + keyboard: not in managed profiles ----
   # A managed profile (Work) has no home screen and no IME of its own; it uses
   # the parent profile's. 45-launcher-config.sh skips it for that reason, this
@@ -150,16 +196,8 @@ while read -r key; do
     fi
   fi
 
-  # ---- Browser: android.app.role.BROWSER ----
-  # Only where the zone names one (profiles.json "browser"). Every user has
-  # Vanadium, a system app the chain never removes, and without a choice it
-  # holds the role - measured 2026-09-24 on emulator-5558: in Anon, every
-  # https link resolved to Vanadium alone, outside Tor. With the role on Tor
-  # Browser, the same link resolves to it (provisioning#10).
-  # Read back twice: the holder, and where a plain link actually resolves -
-  # the second is the effect, the first only the acceptance.
-  zone_browser="$(profile_field "$key" browser)"
-  if [ -n "$zone_browser" ]; then
+  # ---- Named default browser ----
+  if [ -n "$zone_browser" ] && [ "$zone_browser" != "none" ]; then
     if pkg_installed_for_user "$zone_browser" "$uid"; then
       cur_browser="$(ash_ro cmd role get-role-holders --user "$uid" android.app.role.BROWSER 2>/dev/null | tr -d '\r')" || cur_browser=""
       if [ "$cur_browser" != "$zone_browser" ]; then
@@ -167,8 +205,7 @@ while read -r key; do
       fi
       if [ "$DRY_RUN" != "1" ]; then
         cur_browser="$(ash_ro cmd role get-role-holders --user "$uid" android.app.role.BROWSER 2>/dev/null | tr -d '\r')" || cur_browser=""
-        link_to="$(ash_ro cmd package resolve-activity --brief --user "$uid" -a android.intent.action.VIEW \
-                     -c android.intent.category.BROWSABLE -d https://example.org 2>/dev/null | tr -d '\r' | tail -1)"
+        link_to="$(resolve_https "$uid" | tail -1)" || link_to=""
         if [ "$cur_browser" = "$zone_browser" ] && [ "${link_to%%/*}" = "$zone_browser" ]; then
           ok "browser: $zone_browser (role held, links resolve to it)"
         else
