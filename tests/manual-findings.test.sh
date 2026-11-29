@@ -40,19 +40,41 @@ install_fixture() {
   printf '%s\n' "$@" > "$tmp/dev/pkg/$package/users"
   printf '1\n' > "$tmp/dev/pkg/$package/vc"
 }
+provision_permissions() {
+  FAKE_DEV="$tmp/dev" ADB="$root/tests/fixtures/fake-pm" ADB_SERIAL=fake-manual-findings \
+    ZONES=home,cloud,anon CONFIG_DIR="$tmp/config" "$root/provision/20-permissions.sh" > "$tmp/permission-output" 2>&1
+}
 install_fixture app.accrescent.client 0 11
 install_fixture org.torproject.android 15
-FAKE_DEV="$tmp/dev" ADB="$root/tests/fixtures/fake-pm" ADB_SERIAL=fake-manual-findings \
-  ZONES=home,cloud,anon CONFIG_DIR="$tmp/config" "$root/provision/20-permissions.sh" > "$tmp/permission-output" 2>&1
+provision_permissions
 check 'Orbot gets its notification grant in Anon' grep -Fxq 'org.torproject.android android.permission.POST_NOTIFICATIONS' "$tmp/dev/grants/15"
 check 'Accrescent can request installs in Home' grep -Fxq 'app.accrescent.client REQUEST_INSTALL_PACKAGES allow' "$tmp/dev/appops/0"
 check 'Accrescent install-source grant is scoped to Home' lacks 'appops set --user 11 app.accrescent.client REQUEST_INSTALL_PACKAGES' "$tmp/dev/log"
 jq '(.apps[] | select(.id == "accrescent") | .appops.WAKE_LOCK) = "allow"' \
   "$tmp/config/apps.json" > "$tmp/apps.json"
 mv "$tmp/apps.json" "$tmp/config/apps.json"
-FAKE_DEV="$tmp/dev" ADB="$root/tests/fixtures/fake-pm" ADB_SERIAL=fake-manual-findings \
-  ZONES=home,cloud,anon CONFIG_DIR="$tmp/config" "$root/provision/20-permissions.sh" > "$tmp/permission-output" 2>&1
+provision_permissions
 check 'existing unscoped AppOps still apply in Home' grep -Fxq 'app.accrescent.client WAKE_LOCK allow' "$tmp/dev/appops/0"
 check 'existing unscoped AppOps also apply in Cloud' grep -Fxq 'app.accrescent.client WAKE_LOCK allow' "$tmp/dev/appops/11"
 check 'an already allowed install-source AppOp is not set twice' test "$(grep -Fc 'appops set --user 0 app.accrescent.client REQUEST_INSTALL_PACKAGES allow' "$tmp/dev/log")" -eq 1
+mkdir "$tmp/dev/uid-appops"
+printf '%s\n' 'app.accrescent.client REQUEST_INSTALL_PACKAGES ignore' > "$tmp/dev/uid-appops/0"
+rm "$tmp/dev/appops/11"
+rc=0; provision_permissions || rc=$?
+check 'UID denial overrides package allow and fails provisioning' test "$rc" -eq 1
+check 'UID denial is reported as a read-back mismatch' grep -Fq 'REQUEST_INSTALL_PACKAGES did not read back as allow' "$tmp/permission-output"
+check 'an AppOp failure still lets the next zone converge' grep -Fxq 'app.accrescent.client WAKE_LOCK allow' "$tmp/dev/appops/11"
+
+printf '%s\n' 'app.accrescent.client REQUEST_INSTALL_PACKAGES allow' > "$tmp/dev/uid-appops/0"
+printf '%s\n' 'app.accrescent.client REQUEST_INSTALL_PACKAGES ignore' >> "$tmp/dev/appops/0"
+rc=0; FAKE_APPOP_SET_FAIL=REQUEST_INSTALL_PACKAGES provision_permissions || rc=$?
+check 'UID allow overrides package denial without writing' test "$rc" -eq 0
+check 'UID allow is reported as already set' lacks 'REQUEST_INSTALL_PACKAGES failed' "$tmp/permission-output"
+
+rm "$tmp/dev/uid-appops/0"
+rc=0; FAKE_APPOP_SET_FAIL=REQUEST_INSTALL_PACKAGES provision_permissions || rc=$?
+check 'a rejected package AppOp write fails provisioning' test "$rc" -eq 1
+check 'a rejected AppOp write is reported' grep -Fq 'REQUEST_INSTALL_PACKAGES failed' "$tmp/permission-output"
+rc=0; DRY_RUN=1 FAKE_APPOP_SET_FAIL=REQUEST_INSTALL_PACKAGES provision_permissions || rc=$?
+check 'an AppOp dry run still succeeds' test "$rc" -eq 0
 [ "$failed" = 0 ]

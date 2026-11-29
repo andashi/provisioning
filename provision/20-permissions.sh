@@ -83,14 +83,25 @@ bind_granted() {  # $1=pkg $2=uid
 appop_matches() {   # $1=uid $2=pkg $3=op $4=mode
   local out
   out="$(ash_ro appops get --user "$1" "$2" "$3" 2>/dev/null | tr -d '\r')" || return 1
-  awk -v op="$3: " -v expected="$4" '
-    index($0, op) == 1 { mode=substr($0, length(op)+1); sub(/;.*/, "", mode); found=1 }
-    /^Default mode: / { default_mode=substr($0, length("Default mode: ")+1) }
-    END { exit ((found ? mode : default_mode) != expected) }
+  # Android reports a UID override before the package mode, when one exists.
+  awk -v op="$3: " -v uid_op="Uid mode: $3: " -v expected="$4" '
+    function read_mode(prefix, mode) {
+      mode = substr($0, length(prefix)+1)
+      sub(/[; ].*/, "", mode)
+      return mode
+    }
+    index($0, uid_op) == 1 { uid_mode = read_mode(uid_op) }
+    index($0, op) == 1 { package_mode = read_mode(op) }
+    /^Default mode: / { default_mode = read_mode("Default mode: ") }
+    END {
+      mode = uid_mode ? uid_mode : (package_mode ? package_mode : default_mode)
+      exit (mode != expected)
+    }
   ' <<<"$out"
 }
 
 log "Setting permissions"
+appops_failed=0
 while read -r key; do
   label="$(profile_label "$key")"
   uid="$(resolve_uid "$key")"
@@ -220,14 +231,17 @@ while read -r key; do
         skip "$lbl: appops $op=$val"
       elif ! ash appops set --user "$uid" "$pkg" "$op" "$val" 2>/dev/null; then
         warn "$lbl: appops $op failed"
+        appops_failed=1
       elif [ "$DRY_RUN" != "1" ]; then
         if appop_matches "$uid" "$pkg" "$op" "$val"; then
           ok "$lbl: appops $op=$val"
         else
           warn "$lbl: appops $op did not read back as $val"
+          appops_failed=1
         fi
       fi
     done <<<"$appops"
 
   done < <(apps_for_profile "$key")
 done < <(profile_keys)
+exit "$appops_failed"

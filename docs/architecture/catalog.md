@@ -33,7 +33,9 @@ lives in it.
 - **`perms.only_profiles`** limits explicit grants, revokes, and
   `perms.appops` to the named zones. Top-level `appops` remain shared across
   the app's zones. A scoped AppOp wins over the shared value for the same
-  operation in a selected zone. `20-permissions.sh` verifies the applied mode.
+  operation in a selected zone. `20-permissions.sh` verifies the effective
+  mode, including any UID override. Failed AppOps make the step fail after
+  it has processed all selected zones.
 - **`appwidget_bind: true`** gives the app the bind-widget grant in every zone it
   lives in (`appwidget grantbind`, applied and read back by `20-permissions.sh`).
   It is what "always allow" in the system's bind dialog records — per package, per
