@@ -78,7 +78,10 @@ run
 touch "$tmp/anon-running"
 run
 [ -e "$tmp/write-15" ]
-! grep -Fxq 'anon keyboard' "$pending"
+if grep -Fxq 'anon keyboard' "$pending"; then
+  echo 'FAIL: the resumed zone kept its keyboard pending entry' >&2
+  exit 1
+fi
 
 jq '.keyboard.split.folded = true' "$tmp/state-0" > "$tmp/wrong"
 mv "$tmp/wrong" "$tmp/state-0"
@@ -96,9 +99,14 @@ if FAIL_PACKAGES=1 ZONES=home "$step" > "$tmp/output" 2>&1; then
   exit 1
 fi
 
+LOCK_OWNER_USER=1 ZONES=home run
+grep -Fxq 'home keyboard' "$pending"
 rm "$CONFIG_DIR/keyboard.json"
 ZONES=home run
-! grep -Fxq 'home keyboard' "$pending"
+if grep -Fxq 'home keyboard' "$pending"; then
+  echo 'FAIL: removing the declaration kept its keyboard pending entry' >&2
+  exit 1
+fi
 [ "$(wc -l < "$tmp/writes")" -eq 4 ]
 
 printf '%s\n' '{"all_profiles":{"split":{"unfolded":"true"}}}' > "$CONFIG_DIR/keyboard.json"
