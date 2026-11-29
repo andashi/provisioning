@@ -16,9 +16,8 @@
 #   4. A package appears in the catalog once.
 #   5. An app that needs the private tailnet sits only in zones whose one
 #      VPN slot is Tailscale (docs/architecture/zones.md).
-#   6. A zone that names a browser has that browser placed in it. Anon's links
-#      open in Tor Browser only because Tor Browser is there; take it out and
-#      they land in Vanadium, outside Tor, without a word.
+#   6. An Orbot zone must explicitly choose Tor Browser or no browser.
+#      A zone that names a browser package must install it there.
 #   7. At most one app carries "role": "updater", its source is one the lock
 #      covers, and it is placed in every zone (but a managed profile) that
 #      holds an app it is to keep current. Two would be named as installer by
@@ -66,8 +65,13 @@ unreachable="$(jq -r -n --slurpfile a "$A" --slurpfile p "$P" '
   | "  \($app.label) is in \($k), whose VPN slot is \($vpn)"')"
 [ -z "$unreachable" ] || bad="${bad}apps that need the private tailnet, in zones that cannot reach it:"$'\n'"$unreachable"$'\n'"  a zone has ONE always-on VPN slot - see docs/architecture/zones.md"$'\n'
 # 6
+orbot="$(jq -r '
+  .profiles[] | select(.vpn == "orbot" and (.browser != "org.torproject.torbrowser" and .browser != "none"))
+  | "  \(.label): Orbot requires browser org.torproject.torbrowser or none"
+' "$P")"
+[ -z "$orbot" ] || bad="${bad}Orbot zones without a valid browser policy:"$'\n'"$orbot"$'\n'
 stray="$(jq -r -n --slurpfile a "$A" --slurpfile p "$P" '
-  $p[0].profiles[] | select(.browser) | . as $z
+  $p[0].profiles[] | select(.browser and .browser != "none") | . as $z
   | select([ $a[0].apps[] | select(.pkg == $z.browser) | (.profiles // [])[] | select(. == $z.key) ] | length == 0)
   | "  \($z.label): browser \($z.browser) is not placed in this zone"')"
 [ -z "$stray" ] || bad="${bad}zone browsers the catalog does not install there:"$'\n'"$stray"$'\n'

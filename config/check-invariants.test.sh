@@ -54,8 +54,16 @@ fresh; edit apps.json '.apps += [.apps[0] | .id = "copy"]'
 t "a package twice" "packages in the catalog more than once"
 fresh; edit apps.json '(.apps[] | select(.needs? == "tailnet") | .profiles) |= . + ["anon"]'
 t "a tailnet app in a zone without Tailscale" "is in anon, whose VPN slot is"
-fresh; edit apps.json '(.apps[] | select(.pkg == "org.torproject.torbrowser") | .profiles) -= ["anon"]'
-t "Tor Browser taken out of Anon" "Anon: browser org.torproject.torbrowser is not placed in this zone"
+fresh; edit profiles.json 'del(.profiles[] | select(.vpn == "orbot") | .browser)'
+t "an Orbot zone must name its browser policy" "Anon: Orbot requires browser org.torproject.torbrowser or none"
+fresh; edit profiles.json '(.profiles[] | select(.key == "lab")) |= (.vpn = "orbot" | .browser = "app.vanadium.browser")'
+t "any Orbot zone rejects a clearnet browser" "Lab: Orbot requires browser org.torproject.torbrowser or none"
+fresh; edit profiles.json '(.profiles[] | select(.vpn == "orbot") | .browser) = "none"'
+t "an Orbot zone may explicitly have no browser" ""
+fresh; edit profiles.json '(.profiles[] | select(.vpn == "orbot") | .browser) = "org.torproject.torbrowser"'
+t "an Orbot zone may name Tor Browser when placed there" ""
+edit apps.json '(.apps[] | select(.pkg == "org.torproject.torbrowser") | .profiles) -= ["anon"]'
+t "Tor Browser taken out of Anon while named" "Anon: browser org.torproject.torbrowser is not placed in this zone"
 
 printf '\n  %d ok, %d failed\n' "$pass" "$fail"
 [ "$fail" = 0 ]

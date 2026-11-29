@@ -1,7 +1,7 @@
 {
   "_comment": [
     "Declarative zone model. 'home' is the owner (user 0) and is NEVER created.",
-    "browser: the default browser of the zone (android.app.role.BROWSER) - every link opened in the zone goes there. Anon sets Tor Browser; without it, Vanadium (a system app present in every user) holds the role and links leave Tor."
+    "browser: a package to make the zone default, or none to disable Vanadium and verify that a plain HTTPS link has no handler. Orbot zones must explicitly choose Tor Browser or none."
   ],
   "profiles": [
     {
@@ -99,7 +99,7 @@
       "key": "anon",
       "label": "Anon",
       "zone": "-",
-      "browser": "org.torproject.torbrowser",
+      "browser": "none",
       "create": true,
       "runtime": "stopped",
       "vpn": "orbot",

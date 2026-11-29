@@ -37,6 +37,8 @@ t "a Play app into Anon is refused by the invariants" '[ $? != 0 ]'
 t "... and apps.json is as it was"            'diff -q "$tmp/apps.before" "$tmp/config/apps.json" >/dev/null'
 
 fresh
+jq '(.profiles[] | select(.key == "anon") | .browser) = "org.torproject.torbrowser"' "$tmp/config/profiles.json" > "$tmp/profiles.json"
+mv "$tmp/profiles.json" "$tmp/config/profiles.json"
 a app rm torbrowser --zone anon
 t "Tor Browser out of Anon is refused (the zone's browser)" '[ $? != 0 ] && grep -q "browser org.torproject.torbrowser is not placed" "$tmp/out"'
 t "... and apps.json is as it was"            'diff -q "$tmp/apps.before" "$tmp/config/apps.json" >/dev/null'

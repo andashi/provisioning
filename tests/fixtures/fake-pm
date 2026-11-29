@@ -64,6 +64,15 @@ cmd_install() {
   else while read -r u; do add_user "$pkg" "$u"; done < "$D/users"; fi
   printf '%s\n' "$vc" > "$D/pkg/$pkg/vc"
   printf '%s\n' "$named" > "$D/pkg/$pkg/installer"
+  if [ -f "$D/focus" ] && [[ "$(cat "$D/focus")" == *" $pkg/"* ]]; then
+    printf 'u%s com.android.launcher3/.Launcher\n' "$(cat "$D/current")" > "$D/focus"
+  fi
+  if [ -n "${FAKE_APP_ON_INSTALL:-}" ]; then
+    printf 'u%s %s\n' "$(cat "$D/current")" "$FAKE_APP_ON_INSTALL" > "$D/focus"
+  fi
+  if [ -n "${FAKE_SWITCH_ON_INSTALL:-}" ]; then
+    printf '%s\n' "$FAKE_SWITCH_ON_INSTALL" > "$D/current"
+  fi
   echo Success
 }
 
@@ -128,6 +137,13 @@ case "$1 ${2:-}" in
       [ -f "$D/grants/$u" ] && awk -v p="$p" '$1 == p { printf "        %s: granted=true, flags=[ ]\n", $2 }' "$D/grants/$u"
     done < "$D/users"; exit 0;;
   "getprop ro.product.cpu.abi") echo x86_64;;
+  "am get-current-user") cat "$D/current";;
+  "dumpsys window")
+    printf '  mCurrentFocus=Window{abcd %s}\n' "$(cat "$D/focus")";;
+  "am start")
+    log "$*"
+    [ "$3 $4 $6 $7 $8 $9 ${10} ${11}" = "-W --user -a android.intent.action.MAIN -c android.intent.category.HOME -p org.andashi.home" ] || exit 97
+    [ "${FAKE_HOME_NOOP:-}" = 1 ] || printf 'u%s org.andashi.home/.LauncherActivity\n' "$5" > "$D/focus";;
   "am start-user")
     log "$*"; [ "${FAKE_START_FAILS:-0}" = 1 ] && { echo "Error: could not start"; exit 1; }
     echo "$4" >> "$D/running"; echo "Success: user started";;
