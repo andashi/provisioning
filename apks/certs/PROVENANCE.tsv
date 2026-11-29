@@ -19,6 +19,7 @@ moe.shizuku.privileged.api	confirmed	izzyondroid:match,privacyguides:match
 net.sourceforge.opencamera	confirmed	privacyguides:match
 net.typeblog.shelter	confirmed	privacyguides:match
 org.andashi.home	tofu-only	none
+org.andashi.keyboard	confirmed	published:https://github.com/andashi/andashi-keyboard/blob/v0.1.0/scripts/release-cert.sha256
 org.polymorphicshade.tubular	confirmed	izzyondroid:match,privacyguides:match
 org.thoughtcrime.securesms	confirmed	published:https://signal.org/android/apk/,guardianproject:other-vendor-key,privacyguides:match
 org.torproject.android	confirmed	guardianproject:match,privacyguides:match

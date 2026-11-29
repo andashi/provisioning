@@ -517,6 +517,26 @@
       "notes": "Keyboard for all profiles, follows the Monet profile color (dynamic colors). Declares NO INTERNET permission itself - net:false is a no-op, but documents the target state. fetch.sh excludes the nouserlib variant. 40-theming.sh sets it as the default IME."
     },
     {
+      "id": "andashi-keyboard",
+      "label": "Andashi Keyboard",
+      "pkg": "org.andashi.keyboard",
+      "pkg_status": "verified",
+      "source": "obtainium",
+      "upstream": "https://github.com/andashi/andashi-keyboard",
+      "asset_prefer": "^andashi-keyboard\\.apk$",
+      "profiles": [
+        "home",
+        "cloud",
+        "gadgets",
+        "ops",
+        "lab",
+        "anon"
+      ],
+      "net": false,
+      "feature": "andashi_keyboard",
+      "notes": "Offline keyboard with glide typing and a shared Andashi Home look. Selecting it as the input method is a manual step."
+    },
+    {
       "id": "ips",
       "label": "Inter Profile Sharing",
       "pkg": "digital.ventral.ips",

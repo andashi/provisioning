@@ -113,6 +113,26 @@
         "Do not enable microsoft_365 at the same time."
       ]
     },
+    "andashi_keyboard": {
+      "enabled": false,
+      "label": "Andashi Keyboard",
+      "effect": "Installs Andashi Keyboard in the selected Android profiles.",
+      "cost": "Selecting a different input method gives that app access to the text you type. Andashi Keyboard has no network permission and its settings are separate from HeliBoard.",
+      "profiles": [
+        "home",
+        "cloud",
+        "gadgets",
+        "ops",
+        "lab",
+        "anon"
+      ],
+      "gates": [
+        "andashi-keyboard"
+      ],
+      "manual": [
+        "Enable Andashi Keyboard in Android Settings, then select it as your input method."
+      ]
+    },
     "eid_germany": {
       "enabled": false,
       "label": "German eID (AusweisApp) in Home",
