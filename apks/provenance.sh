@@ -55,6 +55,7 @@ WITNESSES=(
 declare -A PUBLISHED=(
   [org.thoughtcrime.securesms]="4be4f6cd5be844083e900279dc822af65a547fecc26aba7ff1f5203a45518cd8,29f34e5f27f211b424bc5bf9d67162c0eafba2da35af35c16416fc446276ba26|https://signal.org/android/apk/"
   [im.molly.app]="6aa80fdf4a8cc13737cfb434fc0cde486f09cf8fcda21a67bea5ee1ca2700886|https://github.com/mollyim/mollyim-android"
+  [org.andashi.keyboard]="f5b547715ce5b29eab189b32a87b080cf5394577194cf737a8c86174b30f1317|https://github.com/andashi/andashi-keyboard/blob/v0.1.0/scripts/release-cert.sha256"
 )
 
 log "fetching witness indexes"

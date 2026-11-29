@@ -520,7 +520,7 @@
       "id": "andashi-keyboard",
       "label": "Andashi Keyboard",
       "pkg": "org.andashi.keyboard",
-      "pkg_status": "unverified",
+      "pkg_status": "verified",
       "source": "obtainium",
       "upstream": "https://github.com/andashi/andashi-keyboard",
       "asset_prefer": "^andashi-keyboard\\.apk$",

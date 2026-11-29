@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-11-24T15:54:22Z",
+  "generated": "2026-11-29T11:35:14Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -350,6 +350,20 @@
       "signer": "e42da3c2cf9e682d67b96f3655b2adf1bb22488a064b6ff833520b3c43f2a5ee",
       "urls": [
         "https://github.com/andashi/home/releases/download/v0.12.0/org.andashi.home-0.12.0.apk"
+      ]
+    },
+    {
+      "pkg": "org.andashi.keyboard",
+      "label": "Andashi Keyboard",
+      "version": "0.1.0",
+      "versionCode": 4102,
+      "abi": "universal",
+      "file": "universal/org.andashi.keyboard-0.1.0.apk",
+      "sha256": "cea800c3e6bd0fcd1e8772d39a96337b59693c8f05c44cf1bc1ab2b4f97b4d6c",
+      "size": 22312811,
+      "signer": "f5b547715ce5b29eab189b32a87b080cf5394577194cf737a8c86174b30f1317",
+      "urls": [
+        "https://github.com/andashi/andashi-keyboard/releases/download/v0.1.0/andashi-keyboard.apk"
       ]
     },
     {
