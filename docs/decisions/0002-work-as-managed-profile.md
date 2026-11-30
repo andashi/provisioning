@@ -20,6 +20,14 @@ zone model exists to prevent.
 Work is a managed profile under Home, not a secondary user. Its profile owner is
 Shelter (`net.typeblog.shelter`), a local open-source profile owner.
 
+A 2023 GrapheneOS report described Intune Company Portal failing to create a
+work profile while reporting that Google Play Store was missing. The issue
+discussion explains that a new work profile cannot use Play from its parent
+and that GrapheneOS does not preinstall sandboxed Play in the new profile.
+This informed the choice to use Shelter for the local profile. Employer-managed
+enrollment compatibility depends on the employer's provisioning flow and
+policies. [GrapheneOS issue #1938](https://github.com/GrapheneOS/os-issue-tracker/issues/1938).
+
 `00-profiles.sh` installs that one package from the catalog itself rather than
 relying on `10-apps.sh` having run first, because on a fresh device it has not.
 Android sets `no_install_unknown_sources` when it assigns a managed profile
