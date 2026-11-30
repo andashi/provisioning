@@ -36,10 +36,10 @@ lets the user authorize sandboxed Play as an install source in Work.
   acceptable only because those apps already hold all the company's data.
 - Shelter's finalization replaces the profile owner's cross-profile intent
   filters with Shelter's own. These include intents for communicating with
-  Shelter in Work and parent-to-Work filters for web links. It also sets
-  `allow_parent_profile_app_linking`, which allows apps in Work to handle web
-  links from Home. Android still resolves individual links using its normal
-  rules.
+  Shelter in Work and Work-to-Home filters for web links and sharing. It also
+  sets `allow_parent_profile_app_linking`, which lets matching Home apps
+  handle links from Work when they declare a host. Android still resolves
+  individual links using its normal rules.
 - Work does not consume one of the three running slots — profiles of the current
   user are started unconditionally.
 - Only one managed profile exists per device, so this slot is spent. A second
