@@ -18,11 +18,15 @@ zone model exists to prevent.
 ## Decision
 
 Work is a managed profile under Home, not a secondary user. Its profile owner is
-Shelter (`net.typeblog.shelter`), a local open-source stand-in for an MDM that
-manages nothing and exists so the profile is allowed to exist.
+Shelter (`net.typeblog.shelter`), a local open-source profile owner.
 
 `00-profiles.sh` installs that one package from the catalog itself rather than
 relying on `10-apps.sh` having run first, because on a fresh device it has not.
+Android sets `no_install_unknown_sources` when it assigns a managed profile
+owner. Once Work is running, the step invokes Shelter's `FINALIZE_PROVISION`
+activity in Work if that restriction is effective. It checks the effective
+policy for the Work user before reporting success. Clearing the restriction
+lets the user authorize sandboxed Play as an install source in Work.
 
 ## Consequences
 
@@ -30,6 +34,12 @@ relying on `10-apps.sh` having run first, because on a fresh device it has not.
 - **Work isolates more weakly than a secondary user.** It runs alongside its
   parent and the framework deliberately opens channels between them. This is
   acceptable only because those apps already hold all the company's data.
+- Shelter's finalization replaces the profile owner's cross-profile intent
+  filters with Shelter's own. These include intents for communicating with
+  Shelter in Work and Work-to-Home filters for web links and sharing. It also
+  sets `allow_parent_profile_app_linking`, which lets matching Home apps
+  handle links from Work when they declare a host. Android still resolves
+  individual links using its normal rules.
 - Work does not consume one of the three running slots — profiles of the current
   user are started unconditionally.
 - Only one managed profile exists per device, so this slot is spent. A second

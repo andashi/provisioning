@@ -7,12 +7,78 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/updater.sh"
 require_device
 require_graphene
 
+SHELTER_OWNER=net.typeblog.shelter/.receivers.ShelterDeviceAdminReceiver
+
+# Read the effective restrictions for this user only. The same dump lists
+# other users, and also lists default policies which need not be in effect.
+# Status 0: clear, 1: restricted, 2: unreadable or incomplete.
+unknown_sources_clear() {
+  local out
+  out="$(ash_ro dumpsys -t 2 user | tr -d '\r')" || return 2
+  awk -v user="UserInfo{$1:" '
+    /^\*\*\* SERVICE .* DUMP TIMEOUT/ { unreadable = 1; exit }
+    $1 ~ /^UserInfo\{/ { target = index($1, user) == 1 }
+    target && $0 == "    Effective restrictions:" { effective = 1; next }
+    effective {
+      if ($0 ~ /^      [^ ]/) {
+        entries++
+        if ($1 == "null") unreadable = 1
+        if ($1 == "no_install_unknown_sources") blocked = 1
+      } else {
+        complete = ($0 ~ /^    [^ ]/)
+        effective = 0
+      }
+    }
+    END { exit(unreadable || !complete || !entries ? 2 : blocked+0) }
+  ' <<<"$out"
+}
+
+finalize_shelter() {   # $1=user id $2=label
+  local owners status=0 attempt
+  if ! owners="$(ash_ro dpm list-owners | tr -d '\r')" ||
+     ! awk -v user="$1:" -v owner="admin=$SHELTER_OWNER" '
+       $1 == "User" && $2 == user {
+         split($3, fields, ",")
+         if (fields[1] == owner && fields[2] ~ /^ManagedProfileOwner\(/) found = 1
+       }
+       END { exit !found }
+     ' <<<"$owners"; then
+    warn "$2: could not verify Shelter as profile owner for user $1"
+    return 1
+  fi
+
+  unknown_sources_clear "$1" || status=$?
+  case "$status" in
+    0) skip "$2: no_install_unknown_sources is already clear"; return 0;;
+    1) ;;
+    *) warn "$2: could not read effective restrictions for user $1"; return 1;;
+  esac
+
+  if ! ash am start --user "$1" -n net.typeblog.shelter/.ui.DummyActivity \
+    -a net.typeblog.shelter.action.FINALIZE_PROVISION; then
+    warn "$2: could not launch Shelter finalization for user $1"
+    return 1
+  fi
+  [ "$DRY_RUN" != 1 ] || return 0
+  for attempt in {1..20}; do
+    if unknown_sources_clear "$1"; then
+      ok "$2: Shelter finalized (no_install_unknown_sources cleared)"
+      return 0
+    fi
+    [ "$attempt" = 20 ] || sleep 0.25
+  done
+  warn "$2: Shelter finalization did not verify that no_install_unknown_sources cleared"
+  return 1
+}
+
 log "Reconciling profiles from config/profiles.json"
+failed=0
 
 while read -r key; do
   label="$(profile_label "$key")"
   create="$(profile_field "$key" create)"
   runtime="$(profile_field "$key" runtime)"
+  po="$(profile_field "$key" profile_owner)"
 
   if [ "$create" != "true" ]; then
     skip "$label (Owner, user 0) - not created"
@@ -51,12 +117,7 @@ while read -r key; do
     [ -n "$uid" ] || die "create-user for $label failed: $out"
     ok "$label created (user $uid)"
 
-    # A work profile needs a profile owner. Shelter is a local, open-source
-    # stand-in for an MDM solution - it doesn't manage anything, it just
-    # exists so the profile is allowed to exist. Intune can't take on this
-    # role on GrapheneOS (os-issue-tracker#1938: Company Portal can't find
-    # the Play Store).
-    po="$(profile_field "$key" profile_owner)"
+    # Shelter is the local profile owner for Work.
     if [ -n "$po" ]; then
       popkg="${po%%/*}"
       # The owner app must already exist in the PARENT profile before it can be
@@ -133,7 +194,14 @@ while read -r key; do
       fi
       ;;
   esac
+
+  # Check both fresh and existing Work profiles so an interrupted run can
+  # retry finalization without reassigning the profile owner.
+  if [ "${po%%/*}" = net.typeblog.shelter ]; then
+    finalize_shelter "$uid" "$label" || failed=1
+  fi
 done < <(profile_keys)
 
 log "Current state:"
 ash_ro pm list users | tr -d '\r' | sed 's/^/   /'
+exit "$failed"
