@@ -242,6 +242,13 @@ the generated files instead of trusting the code that wrote them. Reported as
 diagnostic rather than a clamp - the same question is open for the other
 permission-gated providers.
 
+## Gestures
+
+Use `all_profiles.gestures` in `theming.json` for shared launcher gesture
+bindings and `per_profile.<zone>.gestures` for individual overrides. Set
+`"swipeDown": "quick-settings"` to reach the system user switcher from the
+launcher. Omitted gestures keep their current settings on the device.
+
 ## Editing on the device
 
 The grid is not locked (`home.grid.locked: false`), so a zone can be rearranged by

@@ -40,6 +40,7 @@ check: ## Check JSON + bash syntax + catalog consistency locally
 	@out="$$(config/check-hosts.test.sh 2>&1)" && echo "ok: allowed hosts (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(config/gen-updater.test.sh 2>&1)" && echo "ok: updater config generation (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(config/gen-obtainium.test.sh 2>&1)" && echo "ok: obtainium import (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
+	@out="$$(bash config/gen-launcher.test.sh 2>&1)" && echo "ok: launcher gesture defaults and overrides (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(tests/andashi-catalog.test.sh 2>&1)" && echo "ok: andashi catalog commands (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@config/check-schema.sh
 	@config/check-contacts.sh

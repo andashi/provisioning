@@ -71,6 +71,7 @@ gen_profile() {   # $1=profile-key
     . as $t
     | ($t.launchers[$lkey]) as $l
     | ($t.per_profile[$key] // {}) as $p
+    | (($t.all_profiles.gestures // {}) + ($p.gestures // {})) as $gestures
 
     # Glass (Andashi Home 0.5.0+, launcher ADR 0004): all_profiles.glass first,
     # the glass object of the zone on top - FIELD BY FIELD, not as a whole. The old
@@ -300,6 +301,7 @@ gen_profile() {   # $1=profile-key
                   actions: ($p.search_actions // $t.all_profiles.search_actions
                             // error("theming.json: all_profiles.search_actions missing")) }
       }
+    + (if $gestures == {} then {} else {gestures: $gestures} end)
   ' "$CONFIG_DIR/theming.json"
 }
 
