@@ -16,18 +16,20 @@ unknown_sources_clear() {
   local out
   out="$(ash_ro dumpsys -t 2 user | tr -d '\r')" || return 2
   awk -v user="UserInfo{$1:" '
+    /^\*\*\* SERVICE .* DUMP TIMEOUT/ { unreadable = 1; exit }
     $1 ~ /^UserInfo\{/ { target = index($1, user) == 1 }
     target && $0 == "    Effective restrictions:" { effective = 1; next }
     effective {
       if ($0 ~ /^      [^ ]/) {
         entries++
+        if ($1 == "null") unreadable = 1
         if ($1 == "no_install_unknown_sources") blocked = 1
       } else {
-        complete = 1
-        exit
+        complete = ($0 ~ /^    [^ ]/)
+        effective = 0
       }
     }
-    END { exit(!complete || !entries ? 2 : blocked+0) }
+    END { exit(unreadable || !complete || !entries ? 2 : blocked+0) }
   ' <<<"$out"
 }
 

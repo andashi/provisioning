@@ -43,13 +43,24 @@ case "$*" in
   'am start --user 10 -n net.typeblog.shelter/.ui.DummyActivity -a net.typeblog.shelter.action.FINALIZE_PROVISION')
     [ -f "$d/running" ] && [ -f "$d/owner" ] || exit 97
     echo 'Starting: Intent'
+    touch "$d/launched"
     if [ ! -f "$d/noop" ]; then mv "$d/restricted" "$d/finalized"; fi;;
   'dumpsys user'|'dumpsys -t 2 user')
     if [ -f "$d/unreadable" ]; then exit 1; fi
     printf '  UserInfo{10:Work:1030} serialNo=10\n    Restrictions:\n      no_wallpaper\n'
     if [ -f "$d/incomplete" ]; then exit 0; fi
-    printf '    Effective restrictions:\n      no_wallpaper\n'
-    if [ -f "$d/restricted" ]; then echo '      no_install_unknown_sources'; fi
+    printf '    Effective restrictions:\n'
+    if [ -f "$d/launched" ] && [ -f "$d/null-after-launch" ]; then
+      printf '      null\n'
+    elif [ -f "$d/launched" ] && [ -f "$d/timeout-after-launch" ]; then
+      printf "%s\n\n*** SERVICE 'user' DUMP TIMEOUT (2000ms) EXPIRED ***\n" '      no_wallpaper'
+      exit 0
+    elif [ -f "$d/none" ]; then
+      printf '      none\n'
+    else
+      printf '      no_wallpaper\n'
+      if [ -f "$d/restricted" ]; then echo '      no_install_unknown_sources'; fi
+    fi
     printf '    UserProperties:\n  UserInfo{11:Other:1030} serialNo=11\n    Effective restrictions:\n      no_install_unknown_sources\n'
     printf '  Default restrictions by user type:\n    no_install_unknown_sources\n';;
   *) printf 'Unexpected fake adb command: %s\n' "$*" >&2; exit 97;;
@@ -110,6 +121,22 @@ touch "$device/incomplete"
 run
 check 'an incomplete dump cannot pass as a cleared restriction' test "$rc" -eq 1
 check 'no activity runs against an incomplete dump' no_launch
+
+for failure in null-after-launch timeout-after-launch; do
+  fresh "$failure"
+  existing
+  touch "$device/noop" "$device/$failure"
+  run
+  check "$failure cannot verify a launch" test "$rc" -eq 1
+  check "$failure reached the launch" grep -q FINALIZE_PROVISION "$device/calls"
+done
+
+fresh none
+existing
+touch "$device/none"
+run
+check 'an explicit empty policy is readable and converged' test "$rc" -eq 0
+check 'an explicit empty policy skips the activity' no_launch
 
 fresh mismatch
 existing
