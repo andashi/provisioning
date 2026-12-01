@@ -539,6 +539,7 @@
       "asset_prefer": "^andashi-keyboard\\.apk$",
       "profiles": [
         "home",
+        "work",
         "cloud",
         "gadgets",
         "ops",
@@ -547,7 +548,7 @@
       ],
       "net": false,
       "feature": "andashi_keyboard",
-      "notes": "Offline keyboard with glide typing and a shared Andashi Home look. Selecting it as the input method is a manual step."
+      "notes": "Offline keyboard with glide typing and a shared Andashi Home look. Set keyboard_pkg to org.andashi.keyboard in theming.json to select it in the installed profiles."
     },
     {
       "id": "ips",

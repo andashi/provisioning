@@ -50,10 +50,6 @@ sync_keyboard_settings() {   # $1=uid $2=effective catalog fields
 configure_keyboard_zone() {
   local key="$1" label want uid packages
   label="$(profile_label "$key")"
-  if [ "$(profile_field "$key" type)" = "managed" ]; then
-    pending_clear "$key" keyboard
-    return 0
-  fi
   want="$(keyboard_settings_for_zone "$key")" || return 1
   if [ "$want" = '{}' ]; then
     pending_clear "$key" keyboard

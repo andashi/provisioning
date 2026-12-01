@@ -75,8 +75,8 @@ serves its effective state back for reading. **Everything the chain sets today i
 convergent.** When something new cannot be verified, that is a reason to change
 the thing being configured, not to accept a blind write.
 
-Andashi Keyboard, when installed in a zone as `org.andashi.keyboard`, receives
-the same generated launcher file in step 45. Its shell-restricted state
+In zones with a generated launcher config, Andashi Keyboard receives the
+same file in step 45 when installed as `org.andashi.keyboard`. Its shell-restricted state
 provider exposes only the glass settings and Material colors it consumes.
 The host checks both the file hash and the effective appearance. Existing
 HeliBoard installs continue through the manual flow above.
@@ -85,7 +85,8 @@ HeliBoard installs continue through the manual flow above.
 merges shared preferences with per-zone overrides and verifies each requested
 field using Andashi Keyboard's state provider. Stopped or locked zones keep a
 pending keyboard entry until a later apply can reach them. The step leaves
-user runtime state alone, and Work uses its parent profile's keyboard.
+user runtime state alone. Work receives the same shared settings and can
+override them independently when Andashi Keyboard is installed there.
 
 ## Verifying, and the one recurring defect
 

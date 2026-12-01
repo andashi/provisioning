@@ -26,7 +26,7 @@ noop() { case " ${FAKE_NOOP:-} " in *" $1 "*) return 0;; esac; return 1; }
 case "$1 $2" in
   "am get-current-user") echo 0;;
   "pm list") case "$3" in
-      users) printf 'Users:\n\tUserInfo{0:Owner:c13} running\n';;
+      users) printf 'Users:\n\tUserInfo{0:Owner:c13} running\n\tUserInfo{10:Work:1030} running\n';;
       packages)
         if [ "$4" = -e ] && [ "$5 $6 $7" = "--user 0 app.vanadium.browser" ]; then
           [ ! -f "$D/vanadium-disabled" ] && echo package:app.vanadium.browser
@@ -62,12 +62,13 @@ case "$1 $2" in
     if [ "$op" = get ]; then awk -v p="$u $ns $k=" 'index($0,p)==1{print substr($0,length(p)+1)}' "$D/settings" 2>/dev/null
     else deny "$k" && exit 1; noop "$k" && exit 0; grep -v "^$u $ns $k=" "$D/settings" > "$D/s.new" 2>/dev/null; echo "$u $ns $k=$7" >> "$D/s.new"; mv "$D/s.new" "$D/settings"; fi;;
   "cmd role")
+    [ "$5" != 10 ] || { touch "$D/work-role-call"; exit 97; }
     if [ "$3" = get-role-holders ]; then awk -v u="$5" -v r="$6" '$1==u && $2==r {print $3}' "$D/roles" 2>/dev/null
     elif [ "$6 $7" = "android.app.role.BROWSER app.vanadium.browser" ] && [ -f "$D/vanadium-disabled" ]; then exit 1
     else deny home || echo "$5 $6 $7" >> "$D/roles"; fi;;
   "ime list") echo "helium314.keyboard/.LatinIME";;
   "ime enable") :;;
-  "ime set") deny ime && exit 1; noop ime && exit 0; echo "0 secure default_input_method=$5" >> "$D/settings";;
+  "ime set") deny ime && exit 1; noop ime && exit 0; echo "$4 secure default_input_method=$5" >> "$D/settings";;
   "cmd uimode"|"am force-stop"|"am start-user") :;;
   *) echo "fake adb: unexpected: $*" >&2; exit 97;;
 esac
@@ -135,6 +136,28 @@ run
 t "a named Vanadium browser can be restored after browser none" '[ $? = 0 ] && [ ! -e "$FAKE/vanadium-disabled" ] && grep -q "links resolve to it" "$tmp/out"'
 run
 t "... an already enabled named browser does not get enabled twice" '[ $? = 0 ] && [ "$(grep -c "^enable$" "$FAKE/browser-actions")" = 1 ]'
+
+managed_work() {
+  jq '.profiles += [{key:"work",label:"Work",type:"managed",create:false,user_id:10}]' \
+    "$CONFIG_DIR/profiles.json" > "$tmp/profiles.json"
+  mv "$tmp/profiles.json" "$CONFIG_DIR/profiles.json"
+  printf '%s\n' '{"apps":[{"pkg":"helium314.keyboard","profiles":["home","work"],"feature":"keyboard"}]}' > "$CONFIG_DIR/apps.json"
+  printf '%s\n' '{"features":{"keyboard":{"enabled":true}}}' > "$CONFIG_DIR/features.json"
+  printf '%s\n' 'work theme' >> "$root/.provision-state/pending/$dev"
+}
+work_owed() { grep -Fxq 'work theme' "$root/.provision-state/pending/$dev" 2>/dev/null; }
+
+fresh; managed_work; ZONES=work run
+t "managed Work gets its own default IME and makes no role calls" \
+  '[ $? = 0 ] && grep -Fxq "10 secure default_input_method=helium314.keyboard/.LatinIME" "$FAKE/settings" && ! work_owed && [ ! -e "$FAKE/work-role-call" ]'
+fresh; managed_work; ZONES=work FAKE_NOOP=ime run
+t "managed Work keeps theme pending when the IME does not read back" \
+  '[ $? != 0 ] && work_owed && grep -q "does not read back" "$tmp/out"'
+fresh; managed_work
+printf '%s\n' '{"features":{"keyboard":{"enabled":false}}}' > "$CONFIG_DIR/features.json"
+ZONES=work run
+t "managed Work keeps the current IME when the catalog feature is off" \
+  '[ $? = 0 ] && ! work_owed && ! grep -q default_input_method "$FAKE/settings"'
 
 printf '\n  %d ok, %d failed\n' "$pass" "$fail"
 [ "$fail" = 0 ]

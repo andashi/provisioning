@@ -192,18 +192,19 @@ while read -r key; do
     disable_zone_browser "$uid"
   fi
 
-  # ---- Launcher role + keyboard: not in managed profiles ----
-  # A managed profile (Work) has no home screen and no IME of its own; it uses
-  # the parent profile's. 45-launcher-config.sh skips it for that reason, this
-  # step did not - and warned either way: on a device that happens to carry the
-  # launcher in Work, 'cmd role' threw a RuntimeException and the run printed a
-  # stack trace; on one that does not, the warning told the reader to run
-  # 10-apps.sh, which can never install it there - 'work' is not among the
-  # launcher's profiles. Wrong advice is worse than noise.
-  # The palette, dark mode and statusbar settings above DO still apply to Work:
-  # those are per-user settings the managed profile owns.
+  # Android manages the Work profile's own IME, but its HOME and browser roles
+  # are outside this step's role setup. Keep the system IME in managed profiles
+  # unless the configured keyboard is also enabled for that zone in the catalog.
+  configure_ime=1
   if [ "$(profile_field "$key" type)" = "managed" ]; then
-    skip "$label: managed profile - launcher and keyboard come from the parent profile"
+    skip "$label: managed profile - skipping role setup"
+    configure_ime=0
+    if [ -n "$KEYBOARD" ]; then
+      keyboard_app="$(apps_for_profile "$key" | jq -cs --arg pkg "$KEYBOARD" 'first(.[] | select(.pkg == $pkg)) // empty')"
+      if [ -n "$keyboard_app" ] && feature_enabled "$(jq -r '.feature // empty' <<<"$keyboard_app")"; then
+        configure_ime=1
+      fi
+    fi
   else
 
   # ---- Launcher: HOME role ----
@@ -231,8 +232,10 @@ while read -r key; do
     set_zone_browser "$uid" "$zone_browser"
   fi
 
+  fi  # end: not a managed profile
+
   # ---- Keyboard: default IME ----
-  if [ -n "$KEYBOARD" ]; then
+  if [ "$configure_ime" = 1 ] && [ -n "$KEYBOARD" ]; then
     if pkg_installed_for_user "$KEYBOARD" "$uid"; then
       # Pull the IME id from the list, without a grep pipeline
       # (pipefail/SIGPIPE trap, see common.sh): collect first, then search in bash.
@@ -263,8 +266,6 @@ while read -r key; do
       failed "$KEYBOARD not installed (user $uid) - run 10-apps.sh first"
     fi
   fi
-
-  fi  # end: not a managed profile
 
   # Wallpaper: no longer set here. Andashi Home applies appearance.wallpaper
   # from its config; 45-launcher-config.sh uploads the image and reloads.
