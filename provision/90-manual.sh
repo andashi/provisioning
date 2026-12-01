@@ -133,15 +133,17 @@ mkdir -p "$(dirname "$OUT")"
     echo "can briefly have GrapheneOS's default Network permission before provisioning"
     echo "revokes it, verifies the denial, and leaves the app unopened."
     echo
+    echo "In the file picker, open the navigation menu and choose the device's internal"
+    echo "storage (the phone's name), then **Download → models**."
+    echo
     if jq -e 'any(.[]; .apps | index("pocketpal"))' <<<"$models" >/dev/null; then
       echo "- [ ] **PocketPal AI:** Open **Models → + → Add Local Model**. In the file picker,"
-      echo "      go to **Downloads/models** and select each listed file once. PocketPal"
-      echo "      copies it to private storage."
+      echo "      select each listed file once. PocketPal copies it to private storage."
       jq -r '.[] | select(.apps | index("pocketpal")) | "      - `\(.filename)`"' <<<"$models"
     fi
     if jq -e 'any(.[]; .apps | index("chatterui"))' <<<"$models" >/dev/null; then
       echo "- [ ] **ChatterUI:** In Local mode, open **Models → Add → Use External Model**."
-      echo "      In the picker, go to **Downloads/models** and select each listed file once."
+      echo "      In the picker, select each listed file once."
       echo "      ChatterUI keeps a reference to the file there."
       jq -r '.[] | select(.apps | index("chatterui")) | "      - `\(.filename)`"' <<<"$models"
     fi
