@@ -24,7 +24,7 @@ if [ "$DRY_RUN" != 1 ]; then
   done <<<"$packages"
 fi
 
-cache="${MODELS_CACHE:-$STATE_DIR/models}"
+cache="${MODELS_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/andashi/models}"
 destination=/storage/emulated/0/Download/models
 host_temp=""
 device_temp=""

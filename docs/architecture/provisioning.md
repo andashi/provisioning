@@ -99,7 +99,8 @@ override them independently when Andashi Keyboard is installed there.
 ### Offline models in Home
 
 `47-offline-models.sh` reads the optional `models.json`. The host downloads
-and verifies the pinned files, caches them by SHA-256 and verifies the device
+and verifies the pinned files, caches them by SHA-256 under the host cache
+directory (`andashi/models`, overridable with `MODELS_CACHE`) and verifies the device
 copy before publishing it under `Downloads/models` in Owner storage. Existing
 files with the right hash are left in place. Use `andashi apply --only models`
 for changed pins or run the step directly to recheck the device. Provisioning
