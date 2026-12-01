@@ -122,6 +122,9 @@ in the catalog; the app runs fine on the device it was built for.
 Three sets of files are generated from the catalog and checked in, with `make check`
 enforcing that they are in sync:
 
+- **`config/models.json`** — optional host-downloaded GGUFs for the offline
+  model apps in Home. Each entry names its filename, immutable HTTPS URL,
+  SHA-256, license and target apps. App entries keep `net: false`.
 - **`config/obtainium.json`** — an import file for Obtainium, so the apps that
   update themselves are set up in one import per profile rather than app by app.
 - **`config/launcher/<zone>.json`** — the home screen per zone, which also

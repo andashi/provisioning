@@ -3,7 +3,19 @@
 # Order: already there -> install-existing -> APK from apks/ -> MANUAL.md
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/updater.sh"
+source "$REPO_ROOT/lib/offline-models.sh"
 require_device
+
+revoke_model_app_network() {   # $1=catalog app row $2=pkg $3=user ID
+  case "$2" in com.pocketpalai|com.Vali98.ChatterUI) ;; *) return 0;; esac
+  [ "$(jq -r '.net' <<<"$1")" = false ] || return 0
+  # The ADB installer does not expose GrapheneOS's per-install Network toggle.
+  # Revoke before launching the app and require an explicit denied read-back.
+  ash pm revoke --user "$3" "$2" android.permission.INTERNET >/dev/null \
+    || die "$2: could not revoke INTERNET after installation"
+  [ "$DRY_RUN" = 1 ] || model_app_network_denied "$2" "$3" \
+    || die "$2: INTERNET did not read back as denied after installation"
+}
 
 MANUAL_QUEUE="$STATE_DIR/manual-installs.tsv"
 # The queue is rebuilt for the zones this run covers and kept for the others.
@@ -287,9 +299,13 @@ while read -r key; do
     fi
 
     if pkg_installed_anywhere "$pkg"; then
-      ash pm install-existing --user "$uid" "$pkg" >/dev/null \
-        && ok "$lbl via install-existing" \
-        || { warn "$lbl: install-existing failed"; printf '%s\t%s\t%s\t%s\n' "$label" "$lbl" "$pkg" "$src" >> "$MANUAL_QUEUE"; }
+      if ash pm install-existing --user "$uid" "$pkg" >/dev/null; then
+        revoke_model_app_network "$app" "$pkg" "$uid"
+        ok "$lbl via install-existing"
+      else
+        warn "$lbl: install-existing failed"
+        printf '%s\t%s\t%s\t%s\n' "$label" "$lbl" "$pkg" "$src" >> "$MANUAL_QUEUE"
+      fi
       continue
     fi
 
@@ -298,6 +314,7 @@ while read -r key; do
       iargs=()
       updater_manages "$src" && iargs=("${INSTALLER_ARGS[@]}")
       if adb_ install "${iargs[@]}" --user "$uid" -r "$apk" >/dev/null; then
+        revoke_model_app_network "$app" "$pkg" "$uid"
         ok "$lbl from $(basename "$apk")"
         # The same read-back as upgrade and hand-over: -i only takes where
         # the updater is installed.

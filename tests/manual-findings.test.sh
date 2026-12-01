@@ -14,13 +14,15 @@ check() {
 lacks() { ! grep -Ei -- "$1" "$2"; }
 
 mkdir -p "$tmp/repo/lib" "$tmp/repo/provision" "$tmp/dev/pkg" "$tmp/dev/appops" "$tmp/dev/grants"
-cp "$root/lib/common.sh" "$tmp/repo/lib/"
+cp "$root/lib/"{common,offline-models}.sh "$tmp/repo/lib/"
 cp "$root/provision/90-manual.sh" "$tmp/repo/provision/"
 CONFIG_DIR="$root/config" "$tmp/repo/provision/90-manual.sh" >/dev/null
 manual="$tmp/repo/MANUAL.md"
 check 'manual explains that Orbot excludes Tor Browser' grep -Fq 'Orbot excludes Tor Browser' "$manual"
 check 'manual covers the single Android lockdown exception' grep -Fq 'Tor Browser is the sole app exception' "$manual"
 check 'manual does not direct Tor-over-Tor' lacks 'Keep Tor Browser inside Orbot|Tor-over-Tor is intentional' "$manual"
+check 'manual points to the staged models' grep -Fq 'Downloads/models' "$manual"
+check 'manual does not ask for a temporary Internet grant' lacks 'pm grant .*android.permission.INTERNET|grant INTERNET, set up' "$manual"
 check 'install Play Services and Play Store together' grep -Fq 'Google Play services and Google Play Store' "$manual"
 check 'existing GSF is retained, with no separate install for a fresh setup' grep -Fq 'Keep Google Services Framework on older installs that already have it' "$manual"
 check 'background toggle uses the owner settings' grep -Fq 'From Home (Owner), open Settings' "$manual"

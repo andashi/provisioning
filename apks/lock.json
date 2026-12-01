@@ -89,7 +89,7 @@
     {
       "pkg": "com.Vali98.ChatterUI",
       "label": "ChatterUI",
-      "version": "0.10.0",
+      "version": "0.10.1",
       "versionCode": 1,
       "abi": "arm64-v8a",
       "file": "arm64-v8a/com.Vali98.ChatterUI-0.10.0.apk",
