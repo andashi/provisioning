@@ -131,7 +131,7 @@
         "anon"
       ],
       "net": true,
-      "notes": "Only browser in Anon. Fetched from dist.torproject.org and verified against the Tor Browser Developers GPG signature (keys/torbrowser.asc, EF6E286DDA85EA2A4BA7DE684E2C6E8793298290) - the one app in this catalog whose binary is checked by an upstream signature instead of trust on first use. Keep it inside Orbot routing in Anon. Under Android VPN lockdown, excluding the app would block its network. Tor Browser also runs its own Tor client."
+      "notes": "Only browser in Anon. Fetched from dist.torproject.org and verified against the Tor Browser Developers GPG signature (keys/torbrowser.asc, EF6E286DDA85EA2A4BA7DE684E2C6E8793298290) - the one app in this catalog whose binary is checked by an upstream signature instead of trust on first use. Orbot excludes Tor Browser from its tunnel. The Android VPN lockdown exception in Anon lets the browser use its own Tor client."
     },
     {
       "id": "goscamera",
@@ -444,7 +444,7 @@
           "android.permission.POST_NOTIFICATIONS"
         ]
       },
-      "notes": "Always-on VPN and lockdown. Keep Tor Browser inside Orbot routing. Orbot requires notifications to start the VPN."
+      "notes": "Always-on VPN and lockdown. Orbot excludes Tor Browser, which has its own Tor client and a lockdown exception in Anon. Orbot requires notifications to start the VPN."
     },
     {
       "id": "lawnicons",

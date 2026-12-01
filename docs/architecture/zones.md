@@ -50,6 +50,10 @@ is not a full tunnel, and lockdown would break LAN access and split routing.
 Lockdown keeps Anon's traffic on Tor. Browser selection is a separate policy.
 Anon sets `"browser": "none"` in `profiles.json`. `40-theming.sh` disables
 Vanadium for that user and verifies that a plain HTTPS link has no handler.
+Orbot excludes Tor Browser from its VPN. Anon uses `vpn_lockdown_allow` to
+let only Tor Browser connect outside Orbot using its own Tor client. Android
+continues to require Orbot's VPN for the rest of the zone's apps.
+
 Tor Browser can still be launched directly. Its 16.0.3 Android build does
 not qualify for Android's browser role. Any zone using Orbot must explicitly
 declare Tor Browser or `none`. A named browser package must be placed in

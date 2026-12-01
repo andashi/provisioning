@@ -106,16 +106,18 @@ mkdir -p "$(dirname "$OUT")"
   echo "| Cloud | RethinkDNS (monitor/block) | - |"
   echo "| Gadgets | RethinkDNS (aggressive) | - |"
   echo "| Ops | Tailscale (business tailnet) | - |"
-  echo "| Anon | Orbot | Always-on VPN and **block connections without VPN**. Keep Tor Browser inside Orbot routing. |"
+  echo "| Anon | Orbot | Always-on VPN and **block connections without VPN**. Tor Browser is the sole app exception to lockdown. |"
   echo
   echo "Always-on, lockdown, **and the VPN consent** are set by \`provision/35-vpn.sh\`"
   echo "(the consent dialog only records the \`ACTIVATE_VPN\` AppOp, and appops is"
   echo "adb-settable). What is left by hand:"
   echo
-  echo "Under Anon lockdown, an app excluded from Orbot has no network. Tor Browser"
-  echo "uses its own Tor client inside Orbot's tunnel, so Tor-over-Tor is intentional."
+  echo "Orbot excludes Tor Browser from its tunnel. Tor Browser makes its own Tor"
+  echo "connections, which Android otherwise blocks under Orbot's VPN lockdown."
+  echo "Provisioning reads back the exception declared in \`profiles.json\`. If Anon"
+  echo "is active and a reload is needed, end its session and reopen it. Leave"
+  echo "Always-on VPN and Block connections without VPN enabled."
   echo
-  echo "- [ ] **Anon**: remove any existing Tor Browser exclusion from Orbot's per-app routing."
   echo "- [ ] Check globally: **Private DNS = off** (collides with the per-profile VPNs)"
   echo
   echo "## 6. Network to set up, then closed again"

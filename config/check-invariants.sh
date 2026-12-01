@@ -25,6 +25,7 @@
 #      a zone without it keeps its apps on whatever the last provisioning
 #      run left - while Obtainium's import, emptied for the updater, no
 #      longer offers them either.
+#   8. Only Tor Browser may be exempt from an Orbot zone's VPN lockdown.
 #
 # 4-6 lived inline in the Makefile, where `andashi app rm` could not reach
 # them: removing Tor Browser from Anon passed every check the command ran.
@@ -95,5 +96,18 @@ updater="$(jq -r -n --slurpfile a "$A" --slurpfile p "$P" '
 '"$updater"$'
 '
 
+# 8
+exceptions="$(jq -L ../lib -r --slurpfile apps "$A" '
+  include "vpn-lockdown";
+  .profiles[] | select(has("vpn_lockdown_allow")) | . as $z
+  | if invalid_lockdown_exception then
+      "  \(.label): VPN lockdown exception is only for Tor Browser in an Orbot lockdown zone"
+    elif any($apps[0].apps[]; .pkg == $z.vpn_lockdown_allow and ((.profiles // []) | index($z.key))) then
+      empty
+    else "  \(.label): Tor Browser has a VPN lockdown exception but is not placed in this zone"
+    end
+' "$P")"
+[ -z "$exceptions" ] || bad="${bad}Invalid VPN lockdown exceptions:"$'\n'"$exceptions"$'\n'
+
 if [ -n "$bad" ]; then printf '%s' "$bad" >&2; exit 1; fi
-echo "ok: catalog invariants (Play-free zones, one always-on zone, net: false, unique packages, tailnet, zone browsers, updater)"
+echo "ok: catalog invariants (Play-free zones, one always-on zone, net: false, unique packages, tailnet, zone browsers, updater, VPN lockdown exceptions)"

@@ -65,5 +65,20 @@ t "an Orbot zone may name Tor Browser when placed there" ""
 edit apps.json '(.apps[] | select(.pkg == "org.torproject.torbrowser") | .profiles) -= ["anon"]'
 t "Tor Browser taken out of Anon while named" "Anon: browser org.torproject.torbrowser is not placed in this zone"
 
+fresh; edit profiles.json '(.profiles[] | select(.key == "home") | .vpn_lockdown_allow) = "org.torproject.torbrowser"'
+t "the exception is forbidden outside Orbot lockdown" "Home: VPN lockdown exception is only for Tor Browser in an Orbot lockdown zone"
+fresh; edit profiles.json '(.profiles[] | select(.key == "anon") | .vpn_lockdown_allow) = "org.torproject.torbrowser,app.vanadium.browser"'
+t "a second package cannot be added to the exception" "Anon: VPN lockdown exception is only for Tor Browser in an Orbot lockdown zone"
+fresh; edit profiles.json '(.profiles[] | select(.key == "anon") | .vpn_lockdown_allow) = ["org.torproject.torbrowser"]'
+t "the exception must be a single package string" "Anon: VPN lockdown exception is only for Tor Browser in an Orbot lockdown zone"
+fresh; edit profiles.json '(.profiles[] | select(.key == "anon")) |= (.vpn_lockdown = false | .vpn_lockdown_allow = "org.torproject.torbrowser")'
+t "the exception requires lockdown" "Anon: VPN lockdown exception is only for Tor Browser in an Orbot lockdown zone"
+fresh; edit profiles.json '(.profiles[] | select(.key == "anon")) |= (.vpn_pkg = "com.celzero.bravedns" | .vpn_lockdown_allow = "org.torproject.torbrowser")'
+t "naming the Orbot slot is insufficient with a different VPN package" "Anon: VPN lockdown exception is only for Tor Browser in an Orbot lockdown zone"
+fresh; edit profiles.json '(.profiles[] | select(.key == "anon") | .vpn_lockdown_allow) = "org.torproject.torbrowser"'
+t "Tor Browser can be exempt while Anon has no default browser" ""
+edit apps.json '(.apps[] | select(.pkg == "org.torproject.torbrowser") | .profiles) -= ["anon"]'
+t "the exception must reference a package provisioned in the zone" "Anon: Tor Browser has a VPN lockdown exception but is not placed in this zone"
+
 printf '\n  %d ok, %d failed\n' "$pass" "$fail"
 [ "$fail" = 0 ]
