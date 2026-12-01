@@ -23,3 +23,4 @@ so.
 | [0011](0011-catalog-is-a-template.md) | The catalog is a template, the real one lives outside | accepted |
 | [0012](0012-every-zone-updates-itself.md) | Every zone updates itself, and the launcher is not pinned | accepted |
 | [0013](0013-a-lock-for-the-first-install.md) | A lock for the first install | accepted |
+| [0014](0014-home-is-the-owner-profile.md) | Home is the Owner profile | accepted |
