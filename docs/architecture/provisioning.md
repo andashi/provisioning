@@ -38,7 +38,7 @@ run alone.
 | `10-apps` | installs per profile from the catalog; what it cannot install it queues for `MANUAL.md` |
 | `20-permissions` | permissions and appops, including `INTERNET` revocation (the GrapheneOS network toggle) |
 | `30-settings` | `settings put` per profile across the global, secure and system namespaces |
-| `35-vpn` | the always-on VPN slot per zone, with lockdown where the zone demands it |
+| `35-vpn` | the always-on VPN slot per zone, with lockdown and the Tor Browser exception where declared |
 | `40-theming` | Monet palette, dark mode, status bar, the HOME role, the keyboard |
 | `45-launcher-config` | pushes the launcher config per profile, reloads it, reads it back |
 | `46-keyboard-settings` | applies Andashi Keyboard preferences in unlocked zones and verifies the requested values |
@@ -52,6 +52,13 @@ against the real APKs and is run on demand, with `--fix` to correct them.
 Ordering is a convenience, not a dependency the steps rely on. `00-profiles`
 installs the work profile's owner from the catalog itself rather than assuming
 `10-apps` ran first, because on a fresh device it has not.
+
+For Orbot zones, `35-vpn` checks the stored lockdown policy and verifies the
+active UID ranges for a running user. Android loads the saved policy when the
+user starts. A full run can restart a background secondary profile to apply a
+changed policy. A foreground or no-start run reports a stale policy and asks
+the user to end the affected session and reopen it. A stopped profile stays
+stopped and loads its policy on the next start.
 
 ## Two kinds of state
 
