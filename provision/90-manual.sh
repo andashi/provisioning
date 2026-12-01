@@ -133,8 +133,7 @@ mkdir -p "$(dirname "$OUT")"
     echo "can briefly have GrapheneOS's default Network permission before provisioning"
     echo "revokes it, verifies the denial, and leaves the app unopened."
     echo
-    echo "In the file picker, open the navigation menu and choose the device's internal"
-    echo "storage (the phone's name), then **Download → models**."
+    echo "In the file picker, open the navigation menu and choose **Downloads → models**."
     echo
     if jq -e 'any(.[]; .apps | index("pocketpal"))' <<<"$models" >/dev/null; then
       echo "- [ ] **PocketPal AI:** Open **Models → + → Add Local Model**. In the file picker,"

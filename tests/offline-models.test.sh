@@ -20,6 +20,10 @@ echo fetch >> "$FAKE/actions"
 while [ "$1" != --output ]; do shift; done
 cp "$FAKE/upstream" "$2"
 FAKE
+cat > "$tmp/bin/sleep" <<'FAKE'
+#!/bin/bash
+exit 0
+FAKE
 cat > "$ADB" <<'FAKE'
 #!/bin/bash
 set -euo pipefail
@@ -41,7 +45,27 @@ case "$1" in
     printf '    User 0: installed=true\n      runtime permissions:\n'
     printf '        android.permission.INTERNET: granted=%s, flags=[ USER_SET ]\n' "$(cat "$FAKE/permission")"
     printf '    User 10: installed=true\n      runtime permissions:\n        android.permission.INTERNET: granted=true, flags=[]\n';;
-  am) [ "$*" = 'am get-started-user-state 0' ]; echo "${FAKE_USER_STATE:-RUNNING_UNLOCKED}";;
+  am)
+    if [ "$*" = 'am get-started-user-state 0' ]; then
+      echo "${FAKE_USER_STATE:-RUNNING_UNLOCKED}"
+      exit
+    fi
+    [ "$*" = 'am broadcast --user 0 -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Download/models/fixture.gguf' ]
+    [ -s "$FAKE/remote/fixture.gguf" ]
+    echo scan >> "$FAKE/actions"
+    if [ "${SCAN_NOOP:-0}" = 0 ]; then
+      printf '%s\n' 'Row: 0 _display_name=fixture.gguf, relative_path=Download/models/, mime_type=application/octet-stream' > "$FAKE/index"
+    fi
+    echo 'Broadcast completed: result=0';;
+  content)
+    expected_where="\"_data='/storage/emulated/0/Download/models/fixture.gguf'\""
+    # A generic Files row can exist before the Downloads picker sees the file.
+    if [ "$*" = "content query --user 0 --uri content://media/external/file --projection _display_name:relative_path:mime_type --where $expected_where" ]; then
+      printf '%s\n' 'Row: 0 _display_name=fixture.gguf, relative_path=Download/models/, mime_type=application/octet-stream'
+      exit
+    fi
+    [ "$*" = "content query --user 0 --uri content://media/external/downloads --projection _display_name:relative_path:mime_type --where $expected_where" ]
+    if [ -e "$FAKE/index" ]; then cat "$FAKE/index"; else echo 'No result found.'; fi;;
   mkdir) [ "$*" = 'mkdir -p /storage/emulated/0/Download/models' ];;
   sha256sum) sha256sum "$FAKE/remote/${2##*/}";;
   mktemp) path="${2%XXXXXX}Ab12Cd"; echo "$path"; touch "$FAKE/remote/${path##*/}";;
@@ -50,7 +74,7 @@ case "$1" in
   *) printf 'unexpected adb shell call: %s\n' "$*" >&2; exit 97;;
 esac
 FAKE
-chmod +x "$ADB" "$tmp/bin/curl"
+chmod +x "$ADB" "$tmp/bin/curl" "$tmp/bin/sleep"
 step="$root/provision/47-offline-models.sh"
 test -x "$step" || { echo 'FAIL: the chain has no offline model provisioning step'; exit 1; }
 run() { "$step" > "$tmp/output" 2>&1 || { cat "$tmp/output"; return 1; }; }
@@ -66,12 +90,28 @@ echo 'ok: no download or push for another zone, dry run, or locked Home'
 
 run
 cmp "$tmp/upstream" "$tmp/remote/fixture.gguf"
-printf 'fetch\npush\npublish\n' > "$tmp/expected"
-cmp "$tmp/expected" "$tmp/actions"
+printf 'fetch\npush\npublish\nscan\n' > "$tmp/expected"
+diff -u "$tmp/expected" "$tmp/actions"
 : > "$tmp/actions"
 run
 [ ! -s "$tmp/actions" ]
-echo 'ok: first run verifies both copies and a second run is a no-op'
+echo 'ok: first run verifies both copies and indexes the published file; second run is a no-op'
+
+rm "$tmp/index"
+DRY_RUN=1 run
+[ ! -s "$tmp/actions" ]
+run
+[ "$(cat "$tmp/actions")" = scan ]
+cmp "$tmp/upstream" "$tmp/remote/fixture.gguf"
+echo 'ok: repair a missing index row without downloading or pushing again'
+
+printf '%s\n' 'Row: 0 _display_name=fixture.gguf, relative_path=Download/other/, mime_type=application/octet-stream' > "$tmp/index"
+: > "$tmp/actions"
+SCAN_NOOP=1 reject
+[ "$(cat "$tmp/actions")" = scan ]
+grep -Fq 'MediaStore did not index' "$tmp/output"
+cmp "$tmp/upstream" "$tmp/remote/fixture.gguf"
+echo 'ok: successful broadcast without the matching index row fails and preserves the verified file'
 
 printf 'previous device content\n' > "$tmp/remote/fixture.gguf"
 : > "$tmp/actions"

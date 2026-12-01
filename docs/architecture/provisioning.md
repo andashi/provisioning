@@ -102,7 +102,9 @@ override them independently when Andashi Keyboard is installed there.
 and verifies the pinned files, caches them by SHA-256 under the host cache
 directory (`andashi/models`, overridable with `MODELS_CACHE`) and verifies the device
 copy before publishing it under `Downloads/models` in Owner storage. Existing
-files with the right hash are left in place. Use `andashi apply --only models`
+files with the right hash are left in place. The step scans published files
+into MediaStore and verifies the index entry for the Android picker. A rerun
+repairs a missing index entry without copying the file again. Use `andashi apply --only models`
 for changed pins or run the step directly to recheck the device. Provisioning
 leaves files in shared storage when their declarations are removed because a
 user may have linked them in ChatterUI.
