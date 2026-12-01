@@ -162,8 +162,8 @@ portrait and disables it in the other three modes.
 `per_profile.<zone>` can override individual settings or split modes. The
 other optional boolean settings are `swipe`, `numberRow`, `sound`, and
 `vibration`. Omitted fields keep their current values. The template leaves
-these preferences unmanaged. Zones without Andashi Keyboard are skipped,
-and the managed Work profile uses its parent's keyboard.
+these preferences unmanaged. The settings apply to each zone where Andashi
+Keyboard is installed, including the managed Work profile.
 
 A full provisioning run and `andashi apply` can deliver these settings.
 Use `andashi apply --only keyboard` to apply just this catalog section.

@@ -29,7 +29,7 @@ if [ "$1" = devices ]; then printf 'List of devices attached\nfake\tdevice\n'; e
 set -- $*
 case "$*" in
   'pm list users')
-    printf 'Users:\n\tUserInfo{0:Owner:0} running\n\tUserInfo{11:Lab:0} running\n'
+    printf 'Users:\n\tUserInfo{0:Owner:0} running\n\tUserInfo{10:Work:1030} running\n\tUserInfo{11:Lab:0} running\n'
     if [ -f "$FAKE/anon-running" ]; then printf '\tUserInfo{15:Anon:0} running\n'; fi;;
   'pm list packages --user '*)
     [ "$6" = org.andashi.keyboard ]
@@ -70,11 +70,12 @@ run() { "$step" > "$tmp/output" 2>&1 || { cat "$tmp/output"; return 1; }; }
 run
 jq -e '.schemaVersion == 2 and .keyboard.split == {unfolded:true,folded:false,unfoldedLandscape:false,foldedLandscape:false}' "$tmp/write-0" >/dev/null
 jq -e '.keyboard.split == {unfolded:true,folded:true,unfoldedLandscape:false,foldedLandscape:false} and .keyboard.vibration == false' "$tmp/write-11" >/dev/null
-[ ! -e "$tmp/write-10" ]
+[ -e "$tmp/write-10" ] || { echo 'FAIL: Work keyboard settings were not written'; exit 1; }
+cmp "$tmp/write-0" "$tmp/write-10"
 [ ! -e "$tmp/write-15" ]
 grep -Fxq 'anon keyboard' "$pending"
 run
-[ "$(wc -l < "$tmp/writes")" -eq 2 ]
+[ "$(wc -l < "$tmp/writes")" -eq 3 ]
 touch "$tmp/anon-running"
 run
 [ -e "$tmp/write-15" ]
@@ -92,7 +93,7 @@ fi
 grep -q 'could not verify keyboard settings' "$tmp/output"
 LOCK_OWNER_USER=1 ZONES=home run
 grep -Fxq 'home keyboard' "$pending"
-[ "$(wc -l < "$tmp/writes")" -eq 4 ]
+[ "$(wc -l < "$tmp/writes")" -eq 5 ]
 NO_OWNER_KEYBOARD=1 ZONES=home run
 if FAIL_PACKAGES=1 ZONES=home "$step" > "$tmp/output" 2>&1; then
   echo 'FAIL: a package read failure was treated as absent' >&2
@@ -107,16 +108,15 @@ if grep -Fxq 'home keyboard' "$pending"; then
   echo 'FAIL: removing the declaration kept its keyboard pending entry' >&2
   exit 1
 fi
-[ "$(wc -l < "$tmp/writes")" -eq 4 ]
+[ "$(wc -l < "$tmp/writes")" -eq 5 ]
 
 printf '%s\n' '{"all_profiles":{"split":{"unfolded":"true"}}}' > "$CONFIG_DIR/keyboard.json"
 if "$step" --check >/dev/null 2>&1; then
   echo 'FAIL: an invalid setting was accepted' >&2
   exit 1
 fi
-printf '%s\n' '{"per_profile":{"work":{"swipe":true}}}' > "$CONFIG_DIR/keyboard.json"
-if "$step" --check >/dev/null 2>&1; then
-  echo 'FAIL: a separate managed Work override was accepted' >&2
-  exit 1
-fi
+printf '%s\n' '{"per_profile":{"work":{"sound":false}}}' > "$CONFIG_DIR/keyboard.json"
+"$step" --check
+ZONES=work run
+jq -e '.keyboard.sound == false and (.keyboard | has("split") | not)' "$tmp/state-10" >/dev/null
 echo 'All keyboard settings cases passed'

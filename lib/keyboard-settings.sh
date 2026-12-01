@@ -16,7 +16,7 @@ keyboard_settings_for_zone() {   # $1=zone (empty validates the whole catalog)
       (del(.split) | booleans(["swipe", "numberRow", "sound", "vibration"])) and
       (if has("split") then .split | booleans(["unfolded", "folded", "unfoldedLandscape", "foldedLandscape"]) else true end);
     if length != 1 or (.[0] | type) != "object" then error("expected one object") else .[0] end
-    | ($profiles[0].profiles | map(select(.type != "managed") | .key)) as $zones
+    | ($profiles[0].profiles | map(.key)) as $zones
     | (if has("all_profiles") then .all_profiles else {} end) as $shared
     | (if has("per_profile") then .per_profile else {} end) as $overrides
     | if any(keys[]; . != "all_profiles" and . != "per_profile") then error("unknown catalog key")
