@@ -13,7 +13,6 @@ com.x8bit.bitwarden	confirmed	bitwarden:match,privacyguides:match
 dev.imranr.obtainium	confirmed	izzyondroid:match,privacyguides:match
 digital.ventral.ips	confirmed	privacyguides:match
 helium314.keyboard	confirmed	izzyondroid:match,privacyguides:match
-im.molly.app	confirmed	published:https://github.com/mollyim/mollyim-android,molly:match,privacyguides:match
 io.homeassistant.companion.android	confirmed	privacyguides:match
 moe.shizuku.privileged.api	confirmed	izzyondroid:match,privacyguides:match
 net.sourceforge.opencamera	confirmed	privacyguides:match

@@ -269,20 +269,6 @@
       ]
     },
     {
-      "pkg": "im.molly.app",
-      "label": "Molly",
-      "version": "8.34.2-1",
-      "versionCode": 177501,
-      "abi": "universal",
-      "file": "universal/im.molly.app-8.34.2-1.apk",
-      "sha256": "9896f4f6494b74a49ccb33cb9d795c53391b0aafcd58a1674b784951d47e61d4",
-      "size": 95689412,
-      "signer": "6aa80fdf4a8cc13737cfb434fc0cde486f09cf8fcda21a67bea5ee1ca2700886",
-      "urls": [
-        "https://github.com/mollyim/mollyim-android/releases/download/v8.34.2-1/Molly-v8.34.2-1.apk"
-      ]
-    },
-    {
       "pkg": "io.homeassistant.companion.android",
       "label": "Home Assistant",
       "version": "2026.11.1",

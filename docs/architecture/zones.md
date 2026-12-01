@@ -59,6 +59,12 @@ not qualify for Android's browser role. Any zone using Orbot must explicitly
 declare Tor Browser or `none`. A named browser package must be placed in
 that zone. See [provisioning issue 10](https://github.com/andashi/provisioning/issues/10).
 
+The Anon template ships no messenger. [Molly registration](https://github.com/mollyim/mollyim-android#compatibility-with-signal)
+requires a phone number that can receive an SMS or call. A separate German
+mobile SIM still ties its number to a subscriber record, and providers must
+verify the subscriber's details before activating prepaid service
+([section 172 TKG](https://www.gesetze-im-internet.de/tkg_2021/__172.html)).
+
 ## Why the model holds
 
 **One VPN slot per profile.** Android allows exactly one VPN app per user, so the
