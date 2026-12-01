@@ -40,17 +40,31 @@ device_digest() {
   printf '%s' "${output%% *}"
 }
 
-while IFS=$'\t' read -r filename url expected; do
-  target="$destination/$filename"
-  if [ "$(device_digest "$target")" = "$expected" ]; then
-    skip "Home: $filename already verified"
-    continue
-  fi
-  if [ "$DRY_RUN" = 1 ]; then
-    log "[dry-run] would verify and stage $filename in Home Downloads/models"
-    continue
-  fi
+model_indexed() {
+  local output
+  # A Files row alone does not make the file visible in the Downloads picker.
+  # The catalog validator restricts filenames to characters safe in this SQL literal.
+  # Keep the outer quotes for the device shell, which receives the joined command.
+  output="$(ash_ro content query --user 0 --uri content://media/external/downloads \
+    --projection _display_name:relative_path:mime_type \
+    --where "\"_data='$target'\"" | tr -d '\r')" || return 1
+  sed -E 's/^Row: [0-9]+ //' <<<"$output" |
+    grep -Fx "_display_name=$filename, relative_path=Download/models/, mime_type=application/octet-stream" >/dev/null
+}
 
+scan_model() {
+  local attempt
+  ash am broadcast --user 0 -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+    -d "file://$target" >/dev/null || die "$filename: could not request MediaStore scan"
+  for attempt in {1..10}; do
+    model_indexed && return 0
+    [ "$attempt" = 10 ] || sleep 1
+  done
+  die "$filename: MediaStore did not index $target in Home"
+}
+
+publish_model() {
+  local cached
   mkdir -p "$cache"
   cached="$cache/$expected.gguf"
   if [ ! -f "$cached" ] || [ "$(sha256sum < "$cached" | cut -d' ' -f1)" != "$expected" ]; then
@@ -75,5 +89,23 @@ while IFS=$'\t' read -r filename url expected; do
   ash mv -fT "$device_temp" "$target"
   device_temp=""
   [ "$(device_digest "$target")" = "$expected" ] || die "$filename: published device hash does not match"
-  ok "Home: $filename verified in Downloads/models"
+}
+
+while IFS=$'\t' read -r filename url expected; do
+  target="$destination/$filename"
+  if [ "$(device_digest "$target")" != "$expected" ]; then
+    if [ "$DRY_RUN" = 1 ]; then
+      log "[dry-run] would verify, stage and index $filename in Home Downloads/models"
+      continue
+    fi
+    publish_model
+  elif model_indexed; then
+    skip "Home: $filename already verified and indexed"
+    continue
+  elif [ "$DRY_RUN" = 1 ]; then
+    log "[dry-run] would index $filename in Home Downloads/models"
+    continue
+  fi
+  scan_model
+  ok "Home: $filename verified and indexed in Downloads/models"
 done < <(jq -r '.[] | [.filename, .url, .sha256] | @tsv' <<<"$models")
