@@ -231,17 +231,17 @@ run diff-rm andashi diff --zone home
 check "diff says it will be removed" 'grep -q "apps to remove (no longer in the catalog): net.sourceforge.opencamera" "$LOG/diff-rm" || grep -q "inputs changed: .*apps" "$LOG/diff-rm"'
 run apply-rm andashi apply --zone home
 check "apply removes it from Home" '[ $RC = 0 ] && notinhome net.sourceforge.opencamera && grep -q "net.sourceforge.opencamera removed - no longer in the catalog for Home" "$LOG/apply-rm"'
-A shell pm install-existing --user "$lab_uid" im.molly.app >/dev/null 2>&1
-check "an app installed by hand in Lab" 'inlab im.molly.app'
+A shell pm install-existing --user "$lab_uid" app.alextran.immich >/dev/null 2>&1
+check "an app installed by hand in Lab" 'inlab app.alextran.immich'
 run diff-foreign andashi diff --zone lab
-check "diff names it as not in the catalog" 'grep -q "not in the catalog, kept: .*im.molly.app" "$LOG/diff-foreign"'
+check "diff names it as not in the catalog" 'grep -q "not in the catalog, kept: .*app.alextran.immich" "$LOG/diff-foreign"'
 check "... without calling that a to-do" '[ $RC = 0 ]'
 run apply-foreign andashi apply --zone lab --only apps
-check "apply keeps it" '[ $RC = 0 ] && inlab im.molly.app'
+check "apply keeps it" '[ $RC = 0 ] && inlab app.alextran.immich'
 run diff-prune andashi diff --zone lab --prune-undeclared
-check "diff --prune-undeclared previews the removal, exit 1" '[ $RC = 1 ] && grep -q "apps to remove (--prune-undeclared): .*im.molly.app" "$LOG/diff-prune"'
+check "diff --prune-undeclared previews the removal, exit 1" '[ $RC = 1 ] && grep -q "apps to remove (--prune-undeclared): .*app.alextran.immich" "$LOG/diff-prune"'
 run apply-prune andashi apply --zone lab --prune-undeclared
-check "--prune-undeclared removes it, and says so" '[ $RC = 0 ] && notinlab im.molly.app && grep -q "im.molly.app removed - not in the catalog for Lab" "$LOG/apply-prune"'
+check "--prune-undeclared removes it, and says so" '[ $RC = 0 ] && notinlab app.alextran.immich && grep -q "app.alextran.immich removed - not in the catalog for Lab" "$LOG/apply-prune"'
 
 section "an unreadable catalog removes nothing"
 cp "$CONFIG_DIR/apps.json" "$WORK/apps.good"

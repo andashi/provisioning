@@ -586,20 +586,6 @@
       "notes": "Profile owner of the work profile (profiles.json: work.profile_owner). Must be in Home, otherwise dpm set-profile-owner fails and work stays a profile without an owner. No internet needed. UNTESTED whether Intune MAM runs inside a Shelter profile - needs hardware with sandboxed Play."
     },
     {
-      "id": "molly",
-      "label": "Molly",
-      "pkg": "im.molly.app",
-      "pkg_status": "verified",
-      "source": "obtainium",
-      "upstream": "https://github.com/mollyim/mollyim-android",
-      "profiles": [
-        "anon"
-      ],
-      "net": true,
-      "optional": true,
-      "notes": "Never with a personal number/logins"
-    },
-    {
       "id": "gmail",
       "label": "Gmail",
       "pkg": "com.google.android.gm",
