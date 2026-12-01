@@ -160,6 +160,12 @@ while read -r row; do
     # with what the host has, on a machine that has no aapt2 to ask the APK.
     vc="$(version_code "$f")"
     [ -n "$vc" ] || { bad "$label: aapt2 found no versionCode in $f"; missing+=("$f"); continue; }
+    # Some GitHub tags contain a later hotfix APK. Keep the tag-based file
+    # and URL, but report the version that Android will show for that build.
+    if jq -e '.lock_version_from_manifest == true' <<<"$row" >/dev/null; then
+      v="$(aapt2 dump badging "$f" 2>/dev/null | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p")"
+      [ -n "$v" ] || { bad "$label: aapt2 found no versionName in $f"; missing+=("$f"); continue; }
+    fi
     entries="$(jq -c --arg pkg "$pkg" --arg label "$label" --arg ver "$v" --arg dir "$dir" \
       --arg file "$f" --arg sha "$sha" --arg signer "$signer" --argjson size "$(stat -c %s "$f")" \
       --argjson vc "$vc" \

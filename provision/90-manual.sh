@@ -2,6 +2,9 @@
 # Generates MANUAL.md: everything that is NOT scriptable by design.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
+source "$REPO_ROOT/lib/offline-models.sh"
+models="$(offline_models)" || die "$CONFIG_DIR/models.json failed validation"
+
 OUT="$REPO_ROOT/MANUAL.md"
 MANUAL_QUEUE="$STATE_DIR/manual-installs.tsv"
 mkdir -p "$(dirname "$OUT")"
@@ -120,29 +123,31 @@ mkdir -p "$(dirname "$OUT")"
   echo
   echo "- [ ] Check globally: **Private DNS = off** (collides with the per-profile VPNs)"
   echo
-  echo "## 6. Network to set up, then closed again"
+  echo "## 6. Import local models in Home"
   echo
-  echo "These apps are set to \`net:false\`, but need network access **once** to"
-  echo "become operational at all. Provisioning revokes INTERNET immediately -"
-  echo "so set them up first, then run \`provision/20-permissions.sh\` again."
-  echo
-  nset=0
-  while read -r line; do
-    [ -z "$line" ] && continue
-    nset=1
-    lbl="${line%%|*}"; note="${line#*|}"
-    echo "- [ ] **$lbl** — grant INTERNET, set up, then revoke"
-    echo "      $note"
-  done < <(jq -r '.apps[]|select(.net_setup == true)|"\(.label)|\(.notes // "")"' "$CONFIG_DIR/apps.json")
-  [ "$nset" = "0" ] && echo "_None._"
-  echo
-  echo "Grant network temporarily:"
-  echo
-  echo "\`\`\`bash"
-  echo "adb shell pm grant --user N <package> android.permission.INTERNET"
-  echo "# set up, then:"
-  echo "provision/20-permissions.sh   # restores the catalog state"
-  echo "\`\`\`"
+  if [ "$models" = '[]' ]; then
+    echo "_No offline models declared._"
+  else
+    echo "The host verifies and stages the files in **Downloads/models**. Keep Network"
+    echo "off for both apps during model setup and use. A fresh ADB app installation"
+    echo "can briefly have GrapheneOS's default Network permission before provisioning"
+    echo "revokes it, verifies the denial, and leaves the app unopened."
+    echo
+    echo "In the file picker, open the navigation menu and choose the device's internal"
+    echo "storage (the phone's name), then **Download → models**."
+    echo
+    if jq -e 'any(.[]; .apps | index("pocketpal"))' <<<"$models" >/dev/null; then
+      echo "- [ ] **PocketPal AI:** Open **Models → + → Add Local Model**. In the file picker,"
+      echo "      select each listed file once. PocketPal copies it to private storage."
+      jq -r '.[] | select(.apps | index("pocketpal")) | "      - `\(.filename)`"' <<<"$models"
+    fi
+    if jq -e 'any(.[]; .apps | index("chatterui"))' <<<"$models" >/dev/null; then
+      echo "- [ ] **ChatterUI:** In Local mode, open **Models → Add → Use External Model**."
+      echo "      In the picker, select each listed file once."
+      echo "      ChatterUI keeps a reference to the file there."
+      jq -r '.[] | select(.apps | index("chatterui")) | "      - `\(.filename)`"' <<<"$models"
+    fi
+  fi
   echo
   echo "## 7. Allow running in background"
   echo

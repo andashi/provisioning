@@ -67,7 +67,14 @@ t "no digest: the one asset of this size, by its bytes" '[ "$(urls b.old)" = "ht
 t "Tor: the archive, and not the mirror that serves nothing" '[ "$(urls org.torproject.torbrowser)" = "https://archive.torproject.org/tor-package-archive/torbrowser/15.0/tor-browser-android-aarch64-15.0.apk" ]'
 t "each entry carries the versionCode aapt2 read"   '[ "$(jq -r ".entries[] | select(.pkg == \"a.dig\") | .versionCode" "$tmp/inv/lock.json")" = 10 ]'
 
-run
+setup
+jq '.apps[0].lock_version_from_manifest = true' "$tmp/apps.json" > "$tmp/apps-with-manifest.json"
+mv "$tmp/apps-with-manifest.json" "$tmp/apps.json"
+FAKE_APK_VERSION_NAME=1.1 run
+t "manifest version can differ from the release tag without changing the source URL" \
+  '[ $? = 0 ] && [ "$(jq -r ".entries[] | select(.pkg == \"a.dig\") | .version" "$tmp/inv/lock.json")" = 1.1 ] && [ "$(urls a.dig)" = "https://github.com/o/dig/releases/download/v1.0/a.apk" ]'
+
+setup; run
 t "the same inventory again: the file is left alone, date included" '[ $? = 0 ] && [ "$(jq -r .generated "$tmp/inv/lock.json")" != before ] && g1="$(jq -r .generated "$tmp/inv/lock.json")" && sleep 1 && run && [ "$(jq -r .generated "$tmp/inv/lock.json")" = "$g1" ] && grep -q "left as it is" "$tmp/out"'
 
 jq '.lockVersion = 0' "$tmp/inv/lock.json" > "$tmp/l0" && mv "$tmp/l0" "$tmp/inv/lock.json"; run

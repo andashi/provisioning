@@ -18,6 +18,8 @@ check: ## Check JSON + bash syntax + catalog consistency locally
 	@out="$$(tests/keyboard-look.test.sh 2>&1)" && echo "ok: keyboard look sync (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@provision/46-keyboard-settings.sh --check
 	@out="$$(tests/keyboard-settings.test.sh 2>&1)" && echo "ok: keyboard settings sync (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
+	@provision/47-offline-models.sh --check
+	@out="$$(tests/offline-models.test.sh 2>&1)" && echo "ok: offline models (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(lib/readback-compare.test.sh 2>&1)" && echo "ok: read-back comparison (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(lib/report-moved.test.sh 2>&1)" && echo "ok: report-moved condition (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }
 	@out="$$(lib/wallpaper-drifted.test.sh 2>&1)" && echo "ok: wallpaper-drift condition (cases)" || { printf '%s\n' "$$out" >&2; exit 1; }

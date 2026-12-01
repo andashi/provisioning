@@ -282,8 +282,7 @@
       ],
       "net": false,
       "optional": true,
-      "notes": "Local inference, BUT the models are downloaded from huggingface.co (confirmed in the APK: /api/models, GGUF). INTERNET must be granted once for the model download and then revoked again.",
-      "net_setup": true
+      "notes": "Local inference. Import the verified files staged in Home Downloads/models. Keep the network permission off."
     },
     {
       "id": "chatterui",
@@ -291,14 +290,14 @@
       "pkg": "com.Vali98.ChatterUI",
       "pkg_status": "verified",
       "source": "obtainium",
+      "lock_version_from_manifest": true,
       "upstream": "https://github.com/Vali-98/ChatterUI",
       "profiles": [
         "home"
       ],
       "net": false,
       "optional": true,
-      "net_setup": true,
-      "notes": "Like PocketPal: local models have to be loaded first. Grant INTERNET once, then revoke. Can alternatively use remote APIs - in that case net:true would be correct."
+      "notes": "Local inference. Link the verified files in Home Downloads/models with the document picker. Keep the network permission off."
     },
     {
       "id": "davx5",

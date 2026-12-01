@@ -3,12 +3,13 @@
 # files can ask them without a device. Sourced after lib/common.sh.
 
 source "$(dirname "${BASH_SOURCE[0]}")/keyboard-settings.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/offline-models.sh"
 
 # The chain, in the order run.sh runs it. `apply` never reorders it: every
 # later step assumes the earlier ones have run (apps before permissions,
 # the theme before the launcher that is restarted by a palette change).
-STEP_ORDER=(00-profiles 10-apps 20-permissions 30-settings 35-vpn 40-theming 45-launcher-config 46-keyboard-settings 50-updater-config 90-manual 99-finalize)
-SECTIONS="profiles apps permissions settings vpn theme launcher keyboard updater manual"
+STEP_ORDER=(00-profiles 10-apps 20-permissions 30-settings 35-vpn 40-theming 45-launcher-config 46-keyboard-settings 47-offline-models 50-updater-config 90-manual 99-finalize)
+SECTIONS="profiles apps permissions settings vpn theme launcher keyboard models updater manual"
 
 # What a person changes, mapped to the steps that deliver it. The launcher
 # step is in `apps` because the home screen resolves favourites and search
@@ -24,6 +25,7 @@ section_steps() {   # $1=section -> step names, one per line
     theme)       printf '%s\n' 40-theming 45-launcher-config;;
     launcher)    printf '%s\n' 45-launcher-config;;
     keyboard)    printf '%s\n' 46-keyboard-settings;;
+    models)      printf '%s\n' 47-offline-models 90-manual;;
     updater)     printf '%s\n' 50-updater-config;;
     manual)      printf '%s\n' 90-manual;;
     *)           return 1;;
@@ -46,6 +48,7 @@ sections_for_input() {   # $1=input name -> sections, one per line
     theming.json)                printf '%s\n' theme launcher;;
     wallpapers)                  printf '%s\n' launcher;;
     keyboard.json)               printf '%s\n' keyboard;;
+    models.json)                 printf '%s\n' models;;
     updater.json)                printf '%s\n' updater;;
     *)                           return 1;;
   esac
@@ -113,7 +116,7 @@ updater_generated_dir() {
 }
 
 zone_snapshot() {   # $1=zone
-  local z="$1" w a f keyboard
+  local z="$1" w a f keyboard models
   printf 'profiles.json %s\n' "$(jq -cS --arg z "$z" '.profiles[] | select(.key == $z)' "$CONFIG_DIR/profiles.json" | sha256sum | cut -d' ' -f1)"
   printf 'apps.json %s\n' "$(jq -cS --arg z "$z" '[.apps[] | select((.profiles // []) | index($z))]' "$CONFIG_DIR/apps.json" | sha256sum | cut -d' ' -f1)"
   printf 'settings.json %s\n' "$(jq -cS --arg z "$z" '{g: .global, a: .all_profiles, p: .per_profile[$z]}' "$CONFIG_DIR/settings.json" | sha256sum | cut -d' ' -f1)"
@@ -122,6 +125,13 @@ zone_snapshot() {   # $1=zone
     printf 'keyboard.json %s\n' "$(printf '%s' "$keyboard" | sha256sum | cut -d' ' -f1)"
   else
     printf 'keyboard.json invalid\n'
+  fi
+  if [ "$z" = home ]; then
+    if models="$(offline_models)"; then
+      printf 'models.json %s\n' "$(printf '%s' "$models" | sha256sum | cut -d' ' -f1)"
+    else
+      printf 'models.json invalid\n'
+    fi
   fi
   printf 'features.json %s\n' "$(jq -cS . "$CONFIG_DIR/features.json" | sha256sum | cut -d' ' -f1)"
   w="$(jq -r --arg z "$z" '((.all_profiles // {}) * (.per_profile[$z] // {})).wallpaper // empty' "$CONFIG_DIR/theming.json")"

@@ -42,6 +42,7 @@ run alone.
 | `40-theming` | Monet palette, dark mode, status bar, the HOME role, the keyboard |
 | `45-launcher-config` | pushes the launcher config per profile, reloads it, reads it back |
 | `46-keyboard-settings` | applies Andashi Keyboard preferences in unlocked zones and verifies the requested values |
+| `47-offline-models` | authenticates and stages local GGUFs in Home's Downloads folder |
 | `50-updater-config` | hands each zone's updater its config, reads back the hash it loaded, starts a check |
 | `90-manual` | generates `MANUAL.md` from what is deliberately not scriptable |
 | `99-finalize` | brings each zone to its declared runtime state, stopping what must be stopped |
@@ -94,6 +95,30 @@ field using Andashi Keyboard's state provider. Stopped or locked zones keep a
 pending keyboard entry until a later apply can reach them. The step leaves
 user runtime state alone. Work receives the same shared settings and can
 override them independently when Andashi Keyboard is installed there.
+
+### Offline models in Home
+
+`47-offline-models.sh` reads the optional `models.json`. The host downloads
+and verifies the pinned files, caches them by SHA-256 under the host cache
+directory (`andashi/models`, overridable with `MODELS_CACHE`) and verifies the device
+copy before publishing it under `Downloads/models` in Owner storage. Existing
+files with the right hash are left in place. Use `andashi apply --only models`
+for changed pins or run the step directly to recheck the device. Provisioning
+leaves files in shared storage when their declarations are removed because a
+user may have linked them in ChatterUI.
+
+PocketPal copies a file selected in the Android document picker. ChatterUI
+can keep a link to the staged file. The generated manual gives each app's
+picker path and leaves the final document selection to the owner.
+
+GrapheneOS defaults Network to enabled for a fresh ADB install of an app
+that asks for it. The shell installer has no flag for GrapheneOS's
+per-install Network toggle. Step 10 revokes INTERNET immediately after
+installing PocketPal AI or ChatterUI with `net: false` and verifies the denied
+permission before proceeding. This leaves an interval between the platform
+install and the revoke. Provisioning does not launch either app or grant
+them INTERNET to obtain models. Step 47 verifies the permission is denied
+for installed target apps before delivering files.
 
 ## Verifying, and the one recurring defect
 
