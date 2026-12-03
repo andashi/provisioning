@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-01T23:52:47Z",
+  "generated": "2026-12-03T05:02:01Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -159,15 +159,15 @@
     {
       "pkg": "com.pocketpalai",
       "label": "PocketPal AI",
-      "version": "1.25.0",
-      "versionCode": 162,
+      "version": "1.25.1",
+      "versionCode": 163,
       "abi": "universal",
-      "file": "universal/com.pocketpalai-1.25.0.apk",
-      "sha256": "244cdd080df8d401258f6b85d5b112e89ea27b130422ac854f6ca4b8fdbb4af0",
+      "file": "universal/com.pocketpalai-1.25.1.apk",
+      "sha256": "265315304782b39950fae2acbb6d2fe0545a976da0d08bb7c763319d0e09bd3e",
       "size": 304898776,
       "signer": "f55acacb10155bea116e1dba487cf2bfb8bce2b65439bc62bc2370a6b2239614",
       "urls": [
-        "https://github.com/a-ghorbani/pocketpal-ai/releases/download/v1.25.0/app-prod-release.apk"
+        "https://github.com/a-ghorbani/pocketpal-ai/releases/download/v1.25.1/app-prod-release.apk"
       ]
     },
     {
