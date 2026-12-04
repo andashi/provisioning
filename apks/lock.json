@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-03T05:02:01Z",
+  "generated": "2026-12-04T05:58:16Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -173,15 +173,15 @@
     {
       "pkg": "com.tailscale.ipn",
       "label": "Tailscale",
-      "version": "1.104.7-tfb3b9b296-g226f029a3",
-      "versionCode": 299086440,
+      "version": "1.106.3-tcd47bbd27-gec244c7a1",
+      "versionCode": 299359300,
       "abi": "universal",
-      "file": "universal/com.tailscale.ipn-1.104.7-tfb3b9b296-g226f029a3.apk",
-      "sha256": "5a620e118c36a203bdde43ddd93ef4122ce2d8ab2f7ad59ec30b6bbf391e01d9",
-      "size": 105727207,
+      "file": "universal/com.tailscale.ipn-1.106.3-tcd47bbd27-gec244c7a1.apk",
+      "sha256": "73641fe01bfd968f3bc813273900554863d173f9dc97d12e957c80bf945e7eb0",
+      "size": 107854417,
       "signer": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
       "urls": [
-        "https://github.com/tailscale/tailscale-android/releases/download/1.104.7-tfb3b9b296-g226f029a3/tailscale-android-universal-1.104.7.apk"
+        "https://github.com/tailscale/tailscale-android/releases/download/1.106.3-tcd47bbd27-gec244c7a1/tailscale-android-universal-1.106.3.apk"
       ]
     },
     {
