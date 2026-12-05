@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-04T05:58:16Z",
+  "generated": "2026-12-05T14:22:19Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -397,15 +397,15 @@
     {
       "pkg": "org.torproject.android",
       "label": "Orbot",
-      "version": "17.9.9-RC-1-tor-0.4.9.17.1",
-      "versionCode": 1799300102,
+      "version": "17.9.9-RC-2-tor-0.4.9.18.1",
+      "versionCode": 1799300202,
       "abi": "arm64-v8a",
-      "file": "arm64-v8a/org.torproject.android-17.9.9-RC-1-tor-0.4.9.17.1.apk",
-      "sha256": "0be6755b96658cac80dc2ce28c5d91d25ab60cd7b770c0ce13f112d422e724c1",
-      "size": 36116041,
+      "file": "arm64-v8a/org.torproject.android-17.9.9-RC-2-tor-0.4.9.18.1.apk",
+      "sha256": "4d372ff20184a1d447ca171e0afb9faf67f4a481a5c955a11e319edc4bdf04a4",
+      "size": 26860467,
       "signer": "a454b87a1847a89ed7f5e70fba6bba96f3ef29c26e0981204fe347bf231dfd5b",
       "urls": [
-        "https://github.com/guardianproject/orbot-android/releases/download/17.9.9-RC-1-tor-0.4.9.17.1/Orbot-17.9.9-RC-1-tor-0.4.9.17.1-fullperm-play-arm64-v8a-release.apk"
+        "https://github.com/guardianproject/orbot-android/releases/download/17.9.9-RC-2-tor-0.4.9.18.1/Orbot-17.9.9-RC-2-tor-0.4.9.18.1-fullperm-play-arm64-v8a-release.apk"
       ]
     },
     {
