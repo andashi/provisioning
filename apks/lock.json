@@ -1,19 +1,19 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-07T16:59:27Z",
+  "generated": "2026-12-08T16:45:55Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
       "label": "Accrescent",
-      "version": "0.29.1",
-      "versionCode": 57,
+      "version": "0.30.0",
+      "versionCode": 58,
       "abi": "universal",
-      "file": "universal/app.accrescent.client-0.29.1.apk",
-      "sha256": "1c86c5af1e247eefbe6d5ee6d1114b1aa1d76f23c03ac00cc435e89c95cb947e",
-      "size": 7574636,
+      "file": "universal/app.accrescent.client-0.30.0.apk",
+      "sha256": "e7754c962c223b3126f06304c41d942742e68093fc86e47a96ad8a6cc7f5f507",
+      "size": 7689056,
       "signer": "067a40c4193aad51ac87f9ddfdebb15e24a1850babfa4821c28c5c25c3fdc071",
       "urls": [
-        "https://github.com/accrescent/accrescent/releases/download/0.29.1/accrescent-0.29.1.apk"
+        "https://github.com/accrescent/accrescent/releases/download/0.30.0/accrescent-0.30.0.apk"
       ]
     },
     {
@@ -411,31 +411,31 @@
     {
       "pkg": "org.torproject.torbrowser",
       "label": "Tor Browser",
-      "version": "16.0.3",
-      "versionCode": 2016197962,
+      "version": "16.0.4",
+      "versionCode": 2016200690,
       "abi": "arm64-v8a",
-      "file": "arm64-v8a/org.torproject.torbrowser-16.0.3.apk",
-      "sha256": "1838fa64a4f4e64a1efab2e242f13d1fe949d14890bb9cb0efeeac7f66e6d4aa",
-      "size": 115571119,
+      "file": "arm64-v8a/org.torproject.torbrowser-16.0.4.apk",
+      "sha256": "3d451868886e53a6443605b2cee6f782c61c84343b023f9ef0eb9220a1adc00a",
+      "size": 115526063,
       "signer": "20061f045e737c67375c17794cfedb436a03cec6bacb7cb9f96642205ca2cec8",
       "urls": [
-        "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.3/tor-browser-android-aarch64-16.0.3.apk",
-        "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-aarch64-16.0.3.apk"
+        "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-browser-android-aarch64-16.0.4.apk",
+        "https://dist.torproject.org/torbrowser/16.0.4/tor-browser-android-aarch64-16.0.4.apk"
       ]
     },
     {
       "pkg": "org.torproject.torbrowser",
       "label": "Tor Browser",
-      "version": "16.0.3",
-      "versionCode": 2016197966,
+      "version": "16.0.4",
+      "versionCode": 2016200694,
       "abi": "x86_64",
-      "file": "x86_64/org.torproject.torbrowser-16.0.3.apk",
-      "sha256": "392b0fe0a761ccec934e3a3e7311b0da7afad5f1375cb2b32e258d790c603a62",
-      "size": 116058386,
+      "file": "x86_64/org.torproject.torbrowser-16.0.4.apk",
+      "sha256": "ba74e4847c8aafc4b5755b21295727d27496677bbb315409ddecdb1f7eaf70f2",
+      "size": 116017426,
       "signer": "20061f045e737c67375c17794cfedb436a03cec6bacb7cb9f96642205ca2cec8",
       "urls": [
-        "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.3/tor-browser-android-x86_64-16.0.3.apk",
-        "https://dist.torproject.org/torbrowser/16.0.3/tor-browser-android-x86_64-16.0.3.apk"
+        "https://archive.torproject.org/tor-package-archive/torbrowser/16.0.4/tor-browser-android-x86_64-16.0.4.apk",
+        "https://dist.torproject.org/torbrowser/16.0.4/tor-browser-android-x86_64-16.0.4.apk"
       ]
     }
   ]

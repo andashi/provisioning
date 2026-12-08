@@ -1,4 +1,4 @@
-1c86c5af1e247eefbe6d5ee6d1114b1aa1d76f23c03ac00cc435e89c95cb947e  universal/app.accrescent.client-0.29.1.apk
+e7754c962c223b3126f06304c41d942742e68093fc86e47a96ad8a6cc7f5f507  universal/app.accrescent.client-0.30.0.apk
 5ed67a0338c207bd0f8c44392dedbae8d0449fef5c8d773a202451d42bbd8cdd  universal/app.lawnchair.lawnicons-2.19.0.apk
 2537706a794da52932e5a75a3911fa870b8764e19f7fff3a45fb6062cc38f0ae  universal/at.bitfire.davdroid-4.5.22-ose.apk
 265315304782b39950fae2acbb6d2fe0545a976da0d08bb7c763319d0e09bd3e  universal/com.pocketpalai-1.25.1.apk
@@ -23,9 +23,9 @@ ec051d90bc9f82587a726b525976494bacef50bc8a7dd0e3789b859373121753  arm64-v8a/com.
 b4148db235a9dc4ccdeaa3c67b131f6a4acbeae7629a5cabc812fa5caeb6ff6d  arm64-v8a/com.governikus.ausweisapp2-2.6.3.apk
 dd80da62348d5ad57a8d53ef4247f90d4f58c396a4ab797218ca3eb6d3b96918  arm64-v8a/dev.imranr.obtainium-1.7.5.apk
 4d372ff20184a1d447ca171e0afb9faf67f4a481a5c955a11e319edc4bdf04a4  arm64-v8a/org.torproject.android-17.9.9-RC-2-tor-0.4.9.18.1.apk
-1838fa64a4f4e64a1efab2e242f13d1fe949d14890bb9cb0efeeac7f66e6d4aa  arm64-v8a/org.torproject.torbrowser-16.0.3.apk
+3d451868886e53a6443605b2cee6f782c61c84343b023f9ef0eb9220a1adc00a  arm64-v8a/org.torproject.torbrowser-16.0.4.apk
 43618725bfe4a3c75baf8efc9bbbd2cf16c8c3a7bd605f01d9cfce6e4eba5212  x86_64/app.alextran.immich-3.4.2.apk
 237778cc6f4446bb77853f769359e98329d323385341cdcece391ab8af5cd161  x86_64/com.celzero.bravedns-0.5.8.apk
 5d909ae64b9b545e6165f4d38eeb9f0312d8feaa520c18292b63c235ebe5999e  x86_64/com.governikus.ausweisapp2-2.6.3.apk
 0a50495e1797067dd1a84b1aaf2aae5bf369d35f16f9301d8820b6667da79525  x86_64/dev.imranr.obtainium-1.7.5.apk
-392b0fe0a761ccec934e3a3e7311b0da7afad5f1375cb2b32e258d790c603a62  x86_64/org.torproject.torbrowser-16.0.3.apk
+ba74e4847c8aafc4b5755b21295727d27496677bbb315409ddecdb1f7eaf70f2  x86_64/org.torproject.torbrowser-16.0.4.apk
