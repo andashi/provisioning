@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-08T16:45:55Z",
+  "generated": "2026-12-10T20:53:22Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -299,15 +299,15 @@
     {
       "pkg": "net.sourceforge.opencamera",
       "label": "Open Camera",
-      "version": "1.56.2",
-      "versionCode": 96,
+      "version": "1.57",
+      "versionCode": 97,
       "abi": "universal",
-      "file": "universal/net.sourceforge.opencamera-1.56.2.apk",
-      "sha256": "ca5672ca8c7174554ca0b07b5b26e505817a05142f571cf2abe67e790c30249c",
-      "size": 4973923,
+      "file": "universal/net.sourceforge.opencamera-1.57.apk",
+      "sha256": "4a9c6d8c98d536e8858bb15c15aa405124e4190a23fe641e6e53cbeb35a930d9",
+      "size": 5187066,
       "signer": "438991c968e8d308ca34078d37511c90c502d596baf9f0d0c5fbd1c9bf67df6d",
       "urls": [
-        "https://f-droid.org/repo/net.sourceforge.opencamera_96.apk"
+        "https://f-droid.org/repo/net.sourceforge.opencamera_97.apk"
       ]
     },
     {
@@ -383,15 +383,15 @@
     {
       "pkg": "org.thoughtcrime.securesms",
       "label": "Signal",
-      "version": "8.37.3",
-      "versionCode": 178601,
+      "version": "8.38.4",
+      "versionCode": 179101,
       "abi": "universal",
-      "file": "universal/org.thoughtcrime.securesms-8.37.3.apk",
-      "sha256": "0ac3e42d7b6c74acf3275924556d6350515ac0707fdbcea2cfc2b8c95cfb3c96",
-      "size": 116400893,
+      "file": "universal/org.thoughtcrime.securesms-8.38.4.apk",
+      "sha256": "5eb5621cc7c05d97e814e213579f73d14b728fcbf63cc9b956c87c86b7ae2e89",
+      "size": 118084319,
       "signer": "4be4f6cd5be844083e900279dc822af65a547fecc26aba7ff1f5203a45518cd8",
       "urls": [
-        "https://github.com/signalapp/Signal-Android/releases/download/v8.37.3/Signal-Android-github-prod-universal-release-8.37.3.apk"
+        "https://github.com/signalapp/Signal-Android/releases/download/v8.38.4/Signal-Android-github-prod-universal-release-8.38.4.apk"
       ]
     },
     {
