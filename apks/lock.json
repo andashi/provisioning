@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-14T22:36:00Z",
+  "generated": "2026-12-16T01:10:15Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -201,15 +201,15 @@
     {
       "pkg": "com.yubico.yubioath",
       "label": "Yubico Authenticator",
-      "version": "7.5.0",
-      "versionCode": 703110,
+      "version": "7.5.2",
+      "versionCode": 703130,
       "abi": "universal",
-      "file": "universal/com.yubico.yubioath-7.5.0.apk",
-      "sha256": "a460c8cc70d5cae92b18358fbaa2459fada34ab1217f90a719f4f644b99b2d2a",
-      "size": 82060165,
+      "file": "universal/com.yubico.yubioath-7.5.2.apk",
+      "sha256": "4ac093faa29b9a799a75057b6fe740ca6a53794960c815c7853177df6de70ca5",
+      "size": 83993713,
       "signer": "3e21da5acaa8d49ce515b1c6d2a1903bae298d0911432c55e75a196199f2b9a0",
       "urls": [
-        "https://developers.yubico.com/yubioath-flutter/Releases/yubico-authenticator-7.5.0-android.apk"
+        "https://developers.yubico.com/yubioath-flutter/Releases/yubico-authenticator-7.5.2-android.apk"
       ]
     },
     {
@@ -383,15 +383,15 @@
     {
       "pkg": "org.thoughtcrime.securesms",
       "label": "Signal",
-      "version": "8.38.4",
-      "versionCode": 179101,
+      "version": "8.38.5",
+      "versionCode": 179102,
       "abi": "universal",
-      "file": "universal/org.thoughtcrime.securesms-8.38.4.apk",
-      "sha256": "5eb5621cc7c05d97e814e213579f73d14b728fcbf63cc9b956c87c86b7ae2e89",
+      "file": "universal/org.thoughtcrime.securesms-8.38.5.apk",
+      "sha256": "b9be5df0152065047827e3205448e91413007e6c2bef6e74431aa5b389dee557",
       "size": 118084319,
       "signer": "4be4f6cd5be844083e900279dc822af65a547fecc26aba7ff1f5203a45518cd8",
       "urls": [
-        "https://github.com/signalapp/Signal-Android/releases/download/v8.38.4/Signal-Android-github-prod-universal-release-8.38.4.apk"
+        "https://github.com/signalapp/Signal-Android/releases/download/v8.38.5/Signal-Android-github-prod-universal-release-8.38.5.apk"
       ]
     },
     {

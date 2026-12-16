@@ -4,7 +4,7 @@ e7754c962c223b3126f06304c41d942742e68093fc86e47a96ad8a6cc7f5f507  universal/app.
 265315304782b39950fae2acbb6d2fe0545a976da0d08bb7c763319d0e09bd3e  universal/com.pocketpalai-1.25.1.apk
 ce73d191002a293c4587c6aaf54574f321b37728b6ce491bcee6bfaeb9f98dfe  universal/com.tailscale.ipn-1.106.5-t051131ddb-ga2299de8f.apk
 d48b2ac731fa540de33a87e2949951985644cde3f49feb66c64e8886861a859a  universal/com.x8bit.bitwarden-2026.12.0-bwpm.apk
-a460c8cc70d5cae92b18358fbaa2459fada34ab1217f90a719f4f644b99b2d2a  universal/com.yubico.yubioath-7.5.0.apk
+4ac093faa29b9a799a75057b6fe740ca6a53794960c815c7853177df6de70ca5  universal/com.yubico.yubioath-7.5.2.apk
 22dd0227762c663de3b3483ab5a1f6e449e92ccfb71d2f3ca0f25bd8d30ee9f8  universal/digital.ventral.ips-1.2.apk
 69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86  universal/helium314.keyboard-4.2.apk
 9c11abaf9e1b832894c49d806f66769ed76f99bac26cd1da029e2a9df227e41f  universal/io.homeassistant.companion.android-2026.11.1.apk
@@ -15,7 +15,7 @@ d6d67b22f066d40f8771d8d7c0e0efe9315b37224d5b7e724f4c0e9b0eecca07  universal/net.
 6733dabf64767622d2f435bef4cad69eb37646ae3e2af5edee3885b0d906f2af  universal/org.andashi.keyboard-0.1.2.apk
 c1b5a2af71bc06132eb27f98d88fe21e3add69956007ea3a7357c743934e15c7  universal/org.andashi.updater-0.1.0.apk
 b362605d9a7a3383262622d016a069221726a60a1288be1b8fade4b563e499f1  universal/org.polymorphicshade.tubular-0.28.4.apk
-5eb5621cc7c05d97e814e213579f73d14b728fcbf63cc9b956c87c86b7ae2e89  universal/org.thoughtcrime.securesms-8.38.4.apk
+b9be5df0152065047827e3205448e91413007e6c2bef6e74431aa5b389dee557  universal/org.thoughtcrime.securesms-8.38.5.apk
 bf8e9dd7248ffbdd3e063a9825720dccac6b2ed2a0fe34aeae2d019ba37d7667  arm64-v8a/app.alextran.immich-3.4.2.apk
 312e122561ee40862e16b8125a613accc162e09ed45c6ec49bf20419b3fec6bf  arm64-v8a/app.comaps-2026.11.07-16.apk
 ec051d90bc9f82587a726b525976494bacef50bc8a7dd0e3789b859373121753  arm64-v8a/com.Vali98.ChatterUI-0.10.0.apk
