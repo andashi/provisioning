@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-16T01:10:15Z",
+  "generated": "2026-12-16T16:01:55Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -75,15 +75,15 @@
     {
       "pkg": "at.bitfire.davdroid",
       "label": "DAVx5",
-      "version": "4.5.22-ose",
-      "versionCode": 405220004,
+      "version": "4.5.23-ose",
+      "versionCode": 405230001,
       "abi": "universal",
-      "file": "universal/at.bitfire.davdroid-4.5.22-ose.apk",
-      "sha256": "2537706a794da52932e5a75a3911fa870b8764e19f7fff3a45fb6062cc38f0ae",
-      "size": 17946162,
+      "file": "universal/at.bitfire.davdroid-4.5.23-ose.apk",
+      "sha256": "125033d596570d937ea7794921b12b8810a12859d932eadaba77e44533275cf8",
+      "size": 18248610,
       "signer": "b39e7b77ec853483646b21b4a3e3ca540ba094ef8daa18e87e0be1fa4638d321",
       "urls": [
-        "https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.22-ose/davx5-405220004-4.5.22-ose-release.apk"
+        "https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.23-ose/davx5-405230001-4.5.23-ose-release.apk"
       ]
     },
     {
