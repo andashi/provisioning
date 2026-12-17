@@ -37,5 +37,16 @@ t "a grid item gone"                       "$GRID" "$(jq -c '.home.grid.layouts.
 t "locked flipped"                         "$GRID" "$(jq -c '.home.grid.locked=true' <<<"$GRID_DEV")" "home.grid.locked"
 t "v1 written, v2 served"                  '{"schemaVersion":2,"home":{"dock":{"favorites":["a.b"]}}}' '{"schemaVersion":2,"home":{"favorites":[{"packageName":"a.b","profile":"personal"}]}}' ""
 
+PERSONAL_GESTURE='{"gestures":{"swipeDown":{"packageName":"a.b","profile":"personal"},"swipeUp":"search"}}'
+DEFAULT_GESTURE='{"gestures":{"swipeDown":{"packageName":"a.b"},"swipeUp":"search"}}'
+t "explicit personal gesture served without a profile" "$PERSONAL_GESTURE" "$DEFAULT_GESTURE" ""
+t "implicit personal gesture served with a profile" "$DEFAULT_GESTURE" "$PERSONAL_GESTURE" ""
+t "implicit personal gesture served as work" "$DEFAULT_GESTURE" \
+  "$(jq -c '.gestures.swipeDown.profile = "work"' <<<"$PERSONAL_GESTURE")" "gestures.swipeDown.profile"
+t "private gesture served without a profile" \
+  "$(jq -c '.gestures.swipeDown.profile = "private"' <<<"$PERSONAL_GESTURE")" "$DEFAULT_GESTURE" "gestures.swipeDown.profile"
+t "gesture action changed" "$DEFAULT_GESTURE" \
+  "$(jq -c '.gestures.swipeUp = "quick-settings"' <<<"$DEFAULT_GESTURE")" "gestures.swipeUp"
+
 printf '\n  %d ok, %d failed\n' "$pass" "$fail"
 [ "$fail" = "0" ]

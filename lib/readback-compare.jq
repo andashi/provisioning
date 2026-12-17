@@ -24,6 +24,13 @@ def canon:
        else { packageName: .packageName, profile: (.profile // "personal") }
        end)
    else . end)
+  # App-launch gestures default to the personal profile. The launcher omits
+  # that default from read-back, while a catalog can declare it explicitly.
+  | (if (.gestures | type) == "object" then
+       .gestures |= map_values(
+         if type == "object" and has("packageName")
+         then .profile = (.profile // "personal") else . end)
+     else . end)
   # Geometry is the DEVICE's to decide: the generator omits x/y/w/h, the
   # launcher places the item and writes the coordinates back (schema v2).
   # So compare what we declared - which items exist, in which layout, as
