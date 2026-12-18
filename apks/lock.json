@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-16T16:01:55Z",
+  "generated": "2026-12-18T11:19:33Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -19,29 +19,29 @@
     {
       "pkg": "app.alextran.immich",
       "label": "Immich",
-      "version": "3.4.2",
-      "versionCode": 3042299,
+      "version": "3.4.3",
+      "versionCode": 3042399,
       "abi": "arm64-v8a",
-      "file": "arm64-v8a/app.alextran.immich-3.4.2.apk",
-      "sha256": "bf8e9dd7248ffbdd3e063a9825720dccac6b2ed2a0fe34aeae2d019ba37d7667",
-      "size": 71851873,
+      "file": "arm64-v8a/app.alextran.immich-3.4.3.apk",
+      "sha256": "41c8666be7f9f2afdfa21d834b443ad0b1081d9af0bf3987c7118d9ad44cfc01",
+      "size": 71851869,
       "signer": "86c5c455dfaf4985923a8f35adb31d0c9e0b957d7f94c2d2af6a2438aa960020",
       "urls": [
-        "https://github.com/immich-app/immich/releases/download/v3.4.2/app-arm64-v8a-release.apk"
+        "https://github.com/immich-app/immich/releases/download/v3.4.3/app-arm64-v8a-release.apk"
       ]
     },
     {
       "pkg": "app.alextran.immich",
       "label": "Immich",
-      "version": "3.4.2",
-      "versionCode": 3044299,
+      "version": "3.4.3",
+      "versionCode": 3044399,
       "abi": "x86_64",
-      "file": "x86_64/app.alextran.immich-3.4.2.apk",
-      "sha256": "43618725bfe4a3c75baf8efc9bbbd2cf16c8c3a7bd605f01d9cfce6e4eba5212",
-      "size": 74997435,
+      "file": "x86_64/app.alextran.immich-3.4.3.apk",
+      "sha256": "e464d29228af9a458ac50bf8dc9d35b5bf46f74cec3436c4bb73d6e8b49a9aca",
+      "size": 74997431,
       "signer": "86c5c455dfaf4985923a8f35adb31d0c9e0b957d7f94c2d2af6a2438aa960020",
       "urls": [
-        "https://github.com/immich-app/immich/releases/download/v3.4.2/app-x86_64-release.apk"
+        "https://github.com/immich-app/immich/releases/download/v3.4.3/app-x86_64-release.apk"
       ]
     },
     {
@@ -79,7 +79,7 @@
       "versionCode": 405230001,
       "abi": "universal",
       "file": "universal/at.bitfire.davdroid-4.5.23-ose.apk",
-      "sha256": "125033d596570d937ea7794921b12b8810a12859d932eadaba77e44533275cf8",
+      "sha256": "08cde6422f18396316c6890688f1865c3364d5da92fc7127f1ecd2c84d5f88e0",
       "size": 18248610,
       "signer": "b39e7b77ec853483646b21b4a3e3ca540ba094ef8daa18e87e0be1fa4638d321",
       "urls": [
@@ -173,15 +173,15 @@
     {
       "pkg": "com.tailscale.ipn",
       "label": "Tailscale",
-      "version": "1.106.5-t051131ddb-ga2299de8f",
-      "versionCode": 299504230,
+      "version": "1.106.7-t6e0a772fa-gcadacfb78",
+      "versionCode": 299575270,
       "abi": "universal",
-      "file": "universal/com.tailscale.ipn-1.106.5-t051131ddb-ga2299de8f.apk",
-      "sha256": "ce73d191002a293c4587c6aaf54574f321b37728b6ce491bcee6bfaeb9f98dfe",
-      "size": 107952721,
+      "file": "universal/com.tailscale.ipn-1.106.7-t6e0a772fa-gcadacfb78.apk",
+      "sha256": "de7e58c3c3fbda418580a9048a5d4e12edebf57990ac2c2aa44ddc78f3109463",
+      "size": 107919953,
       "signer": "5cdb295551bfe1a087fed6acda07141c6c929fa7c29bd273a7092813acc434bf",
       "urls": [
-        "https://github.com/tailscale/tailscale-android/releases/download/1.106.5-t051131ddb-ga2299de8f/tailscale-android-universal-1.106.5.apk"
+        "https://github.com/tailscale/tailscale-android/releases/download/1.106.7-t6e0a772fa-gcadacfb78/tailscale-android-universal-1.106.7.apk"
       ]
     },
     {
@@ -215,29 +215,29 @@
     {
       "pkg": "dev.imranr.obtainium",
       "label": "Obtainium",
-      "version": "1.7.5",
-      "versionCode": 33633,
+      "version": "1.7.6",
+      "versionCode": 33643,
       "abi": "arm64-v8a",
-      "file": "arm64-v8a/dev.imranr.obtainium-1.7.5.apk",
-      "sha256": "dd80da62348d5ad57a8d53ef4247f90d4f58c396a4ab797218ca3eb6d3b96918",
-      "size": 34089646,
+      "file": "arm64-v8a/dev.imranr.obtainium-1.7.6.apk",
+      "sha256": "0e15ab30650e7b6ef9166e2b81cc09251009fb2430b8544c9d78fdd4819c9010",
+      "size": 34351790,
       "signer": "b353601f6a1d5fd6603ae2f50be80cf301367b86b6ab8b1f66243da96cd57362",
       "urls": [
-        "https://github.com/ImranR98/Obtainium/releases/download/v1.7.5/app-arm64-v8a-release.apk"
+        "https://github.com/ImranR98/Obtainium/releases/download/v1.7.6/app-arm64-v8a-release.apk"
       ]
     },
     {
       "pkg": "dev.imranr.obtainium",
       "label": "Obtainium",
-      "version": "1.7.5",
-      "versionCode": 33631,
+      "version": "1.7.6",
+      "versionCode": 33641,
       "abi": "x86_64",
-      "file": "x86_64/dev.imranr.obtainium-1.7.5.apk",
-      "sha256": "0a50495e1797067dd1a84b1aaf2aae5bf369d35f16f9301d8820b6667da79525",
-      "size": 36223647,
+      "file": "x86_64/dev.imranr.obtainium-1.7.6.apk",
+      "sha256": "64f5db22149130d6455c3fe9111d95d13cf412c248818f6870e4ee2d987ec50c",
+      "size": 36555423,
       "signer": "b353601f6a1d5fd6603ae2f50be80cf301367b86b6ab8b1f66243da96cd57362",
       "urls": [
-        "https://github.com/ImranR98/Obtainium/releases/download/v1.7.5/app-x86_64-release.apk"
+        "https://github.com/ImranR98/Obtainium/releases/download/v1.7.6/app-x86_64-release.apk"
       ]
     },
     {
@@ -383,15 +383,15 @@
     {
       "pkg": "org.thoughtcrime.securesms",
       "label": "Signal",
-      "version": "8.38.5",
-      "versionCode": 179102,
+      "version": "8.39.5",
+      "versionCode": 179701,
       "abi": "universal",
-      "file": "universal/org.thoughtcrime.securesms-8.38.5.apk",
-      "sha256": "b9be5df0152065047827e3205448e91413007e6c2bef6e74431aa5b389dee557",
-      "size": 118084319,
+      "file": "universal/org.thoughtcrime.securesms-8.39.5.apk",
+      "sha256": "c45387a568843d14978ecbc370ae7f431b5c2f9a343103b0db4e5825bed88401",
+      "size": 118624991,
       "signer": "4be4f6cd5be844083e900279dc822af65a547fecc26aba7ff1f5203a45518cd8",
       "urls": [
-        "https://github.com/signalapp/Signal-Android/releases/download/v8.38.5/Signal-Android-github-prod-universal-release-8.38.5.apk"
+        "https://github.com/signalapp/Signal-Android/releases/download/v8.39.5/Signal-Android-github-prod-universal-release-8.39.5.apk"
       ]
     },
     {
