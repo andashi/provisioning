@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-19T10:46:58Z",
+  "generated": "2026-12-21T13:00:18Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -75,15 +75,15 @@
     {
       "pkg": "at.bitfire.davdroid",
       "label": "DAVx5",
-      "version": "4.5.24-ose",
-      "versionCode": 405240000,
+      "version": "4.5.24.1-ose",
+      "versionCode": 405240100,
       "abi": "universal",
-      "file": "universal/at.bitfire.davdroid-4.5.24-ose.apk",
-      "sha256": "a98768d8e09acfd0a6839ed84dbd17d9ac89f7388a9fae61135468ca6a5247d2",
-      "size": 18248610,
+      "file": "universal/at.bitfire.davdroid-4.5.24.1-ose.apk",
+      "sha256": "cb19c237f3bd1b4e7bec7dfe594cc8faa90158883dc8a1119be57d036d2ffd4f",
+      "size": 18249126,
       "signer": "b39e7b77ec853483646b21b4a3e3ca540ba094ef8daa18e87e0be1fa4638d321",
       "urls": [
-        "https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.24-ose/davx5-405240000-4.5.24-ose-release.apk"
+        "https://github.com/bitfireAT/davx5-ose/releases/download/v4.5.24.1-ose/davx5-405240100-4.5.24.1-ose-release.apk"
       ]
     },
     {
@@ -271,15 +271,15 @@
     {
       "pkg": "io.homeassistant.companion.android",
       "label": "Home Assistant",
-      "version": "2026.11.1",
-      "versionCode": 25506,
+      "version": "2026.12.3",
+      "versionCode": 26808,
       "abi": "universal",
-      "file": "universal/io.homeassistant.companion.android-2026.11.1.apk",
-      "sha256": "9c11abaf9e1b832894c49d806f66769ed76f99bac26cd1da029e2a9df227e41f",
-      "size": 43986826,
+      "file": "universal/io.homeassistant.companion.android-2026.12.3.apk",
+      "sha256": "46c50b57b969e825c57f177cafcbf488087dd6bb1161539f1c32a0081faa74b8",
+      "size": 66017831,
       "signer": "11194ba809b42ddf0e1a7dec6842a59c7ff1119c5482e95febffd5c6014daa5a",
       "urls": [
-        "https://github.com/home-assistant/android/releases/download/2026.11.1/app-full-release.apk"
+        "https://github.com/home-assistant/android/releases/download/2026.12.3/app-full-release.apk"
       ]
     },
     {
