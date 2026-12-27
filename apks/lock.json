@@ -1,6 +1,6 @@
 {
   "lockVersion": 1,
-  "generated": "2026-12-25T12:12:44Z",
+  "generated": "2026-12-27T11:48:36Z",
   "entries": [
     {
       "pkg": "app.accrescent.client",
@@ -47,15 +47,15 @@
     {
       "pkg": "app.comaps",
       "label": "CoMaps",
-      "version": "2026.11.07-16",
-      "versionCode": 26110716,
-      "abi": "arm64-v8a",
-      "file": "arm64-v8a/app.comaps-2026.11.07-16.apk",
-      "sha256": "312e122561ee40862e16b8125a613accc162e09ed45c6ec49bf20419b3fec6bf",
-      "size": 65283524,
+      "version": "2026.12.27-9",
+      "versionCode": 26122709,
+      "abi": "universal",
+      "file": "universal/app.comaps-2026.12.27-9.apk",
+      "sha256": "7be9e5b1ba65d0502704fb71622c236ea2d699ffe9a6017ba4b7c24704bb048f",
+      "size": 70252298,
       "signer": "4894e8e6963627ef660031d8593fe77297f835acb4e23810003e926135023b4c",
       "urls": [
-        "https://codeberg.org/comaps/comaps/releases/download/v2026.11.07-16/CoMaps-26110716-main-release.apk"
+        "https://codeberg.org/comaps/comaps/releases/download/v2026.12.27-9/CoMaps-26122709-main-release.apk"
       ]
     },
     {
@@ -299,15 +299,15 @@
     {
       "pkg": "net.sourceforge.opencamera",
       "label": "Open Camera",
-      "version": "1.57",
-      "versionCode": 97,
+      "version": "1.57.1",
+      "versionCode": 98,
       "abi": "universal",
-      "file": "universal/net.sourceforge.opencamera-1.57.apk",
-      "sha256": "4a9c6d8c98d536e8858bb15c15aa405124e4190a23fe641e6e53cbeb35a930d9",
-      "size": 5187066,
+      "file": "universal/net.sourceforge.opencamera-1.57.1.apk",
+      "sha256": "79bbd9019ffd54be883841447e46ceea916e4e4ece982add5ddb81b4fb34cb56",
+      "size": 5195258,
       "signer": "438991c968e8d308ca34078d37511c90c502d596baf9f0d0c5fbd1c9bf67df6d",
       "urls": [
-        "https://f-droid.org/repo/net.sourceforge.opencamera_97.apk"
+        "https://f-droid.org/repo/net.sourceforge.opencamera_98.apk"
       ]
     },
     {
