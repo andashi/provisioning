@@ -1,4 +1,5 @@
 e7754c962c223b3126f06304c41d942742e68093fc86e47a96ad8a6cc7f5f507  universal/app.accrescent.client-0.30.0.apk
+7be9e5b1ba65d0502704fb71622c236ea2d699ffe9a6017ba4b7c24704bb048f  universal/app.comaps-2026.12.27-9.apk
 5ed67a0338c207bd0f8c44392dedbae8d0449fef5c8d773a202451d42bbd8cdd  universal/app.lawnchair.lawnicons-2.19.0.apk
 cb19c237f3bd1b4e7bec7dfe594cc8faa90158883dc8a1119be57d036d2ffd4f  universal/at.bitfire.davdroid-4.5.24.1-ose.apk
 265315304782b39950fae2acbb6d2fe0545a976da0d08bb7c763319d0e09bd3e  universal/com.pocketpalai-1.25.1.apk
@@ -9,7 +10,7 @@ d48b2ac731fa540de33a87e2949951985644cde3f49feb66c64e8886861a859a  universal/com.
 69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86  universal/helium314.keyboard-4.2.apk
 46c50b57b969e825c57f177cafcbf488087dd6bb1161539f1c32a0081faa74b8  universal/io.homeassistant.companion.android-2026.12.3.apk
 6e273ab0e991c4e79bc8b1bbb9b9dd739ccac1a8712a541a214078886b7b790f  universal/moe.shizuku.privileged.api-13.6.0.apk
-4a9c6d8c98d536e8858bb15c15aa405124e4190a23fe641e6e53cbeb35a930d9  universal/net.sourceforge.opencamera-1.57.apk
+79bbd9019ffd54be883841447e46ceea916e4e4ece982add5ddb81b4fb34cb56  universal/net.sourceforge.opencamera-1.57.1.apk
 d6d67b22f066d40f8771d8d7c0e0efe9315b37224d5b7e724f4c0e9b0eecca07  universal/net.typeblog.shelter-1.9.1.apk
 82f8075c6474b2cbf156fa9b463fa46635c4b446bdec197debd3da24f64cd5d5  universal/org.andashi.home-0.14.0.apk
 6733dabf64767622d2f435bef4cad69eb37646ae3e2af5edee3885b0d906f2af  universal/org.andashi.keyboard-0.1.2.apk
@@ -17,7 +18,6 @@ c1b5a2af71bc06132eb27f98d88fe21e3add69956007ea3a7357c743934e15c7  universal/org.
 b362605d9a7a3383262622d016a069221726a60a1288be1b8fade4b563e499f1  universal/org.polymorphicshade.tubular-0.28.4.apk
 c45387a568843d14978ecbc370ae7f431b5c2f9a343103b0db4e5825bed88401  universal/org.thoughtcrime.securesms-8.39.5.apk
 4ba64ab6b7251534f660dfff8b413414ab16d739ffe3460994c5a1a3c9840f0c  arm64-v8a/app.alextran.immich-4.0.1.apk
-312e122561ee40862e16b8125a613accc162e09ed45c6ec49bf20419b3fec6bf  arm64-v8a/app.comaps-2026.11.07-16.apk
 ec051d90bc9f82587a726b525976494bacef50bc8a7dd0e3789b859373121753  arm64-v8a/com.Vali98.ChatterUI-0.10.0.apk
 b2aab2a96d76bdbfcaee7b6b4a29edc44c10d364120102c4d89ee77b263cec76  arm64-v8a/com.celzero.bravedns-0.5.9.apk
 b4148db235a9dc4ccdeaa3c67b131f6a4acbeae7629a5cabc812fa5caeb6ff6d  arm64-v8a/com.governikus.ausweisapp2-2.6.3.apk
